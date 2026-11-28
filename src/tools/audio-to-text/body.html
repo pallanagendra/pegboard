@@ -1,0 +1,64 @@
+      <div class="workspace">
+        <form class="panel panel--inputs" data-form novalidate>
+          <label class="dropzone" data-dropzone>
+            <input type="file" class="visually-hidden" accept="audio/*,video/*,.mp3,.m4a,.aac,.wav,.ogg,.opus,.flac,.webm,.mp4,.m4v,.mov,.mkv" data-file-input>
+            <svg class="dropzone__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+            <span class="dropzone__title">Choose an audio or video file, or drop it here</span>
+            <span class="dropzone__hint">MP3, M4A, WAV, MP4, MOV, WebM and more: voice memos, meetings, lectures, interviews and videos.</span>
+          </label>
+          <p class="field__help mt-0" data-file-info hidden></p>
+
+          <fieldset>
+            <legend>Model</legend>
+            <div class="segmented" data-models></div>
+            <p class="field__help" data-model-help></p>
+          </fieldset>
+
+          <div class="field">
+            <label for="at-lang">Spoken language</label>
+            <select class="select" id="at-lang" name="language" data-languages></select>
+            <p class="field__help">Detected from the first 30 seconds if you leave it on automatic. Choosing it yourself is more reliable for short clips.</p>
+          </div>
+
+          <div class="checks">
+            <label class="check"><input type="checkbox" name="translate"> <span>Translate to English<small>Writes English text for speech in any other language. Rougher than a transcript.</small></span></label>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="button button--primary" data-start disabled>Transcribe</button>
+            <button type="button" class="button" data-stop hidden>Stop</button>
+          </div>
+        </form>
+
+        <section class="panel workspace__sticky" aria-labelledby="at-out-title">
+          <div class="panel__head">
+            <h2 class="panel__title" id="at-out-title">Transcript</h2>
+            <span class="panel__hint" data-summary></span>
+          </div>
+
+          <div class="files-empty" data-empty>
+            <p>Your transcript appears here, line by line, while the AI listens. It runs on this device, so the recording is never uploaded. The first time, your browser downloads the AI model once (40 or 75 MB).</p>
+            <button type="button" class="button button--small" data-sample>Try a sample recording</button>
+          </div>
+
+          <div class="ai-progress" data-progress hidden>
+            <p class="ai-progress__label" data-progress-label aria-live="polite"></p>
+            <progress class="ai-progress__bar" max="100" data-progress-bar></progress>
+          </div>
+
+          <ul class="transcript" data-transcript aria-live="polite"></ul>
+
+          <div class="stack" data-output hidden>
+            <div class="checks">
+              <label class="check"><input type="checkbox" data-times checked> <span>Show times</span></label>
+            </div>
+            <div class="actions">
+              <button type="button" class="button button--primary" data-copy>Copy text</button>
+              <button type="button" class="button" data-save="txt">Download TXT</button>
+              <button type="button" class="button" data-save="srt">Subtitles (SRT)</button>
+              <button type="button" class="button" data-save="vtt">Subtitles (VTT)</button>
+            </div>
+            <p class="field__help mt-0" data-note></p>
+          </div>
+        </section>
+      </div>

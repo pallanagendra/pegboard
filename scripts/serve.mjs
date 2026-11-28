@@ -42,7 +42,9 @@ function headersFor(rules, urlPath) {
   const out = {};
   for (const r of rules) {
     const match = r.pattern.endsWith('*') ? urlPath.startsWith(r.pattern.slice(0, -1)) : urlPath === r.pattern;
-    if (match) Object.assign(out, r.headers);
+    if (!match) continue;
+    // like Cloudflare: when two rules set the same header, the values are joined, not replaced
+    for (const [k, v] of Object.entries(r.headers)) out[k] = out[k] ? `${out[k]}, ${v}` : v;
   }
   return out;
 }

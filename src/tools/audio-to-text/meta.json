@@ -41,7 +41,7 @@
     },
     {
       "q": "How long does it take?",
-      "a": "It depends on your device. On a recent laptop, <strong>Fast</strong> usually transcribes several times faster than the recording plays, and <strong>Accurate</strong> two or three times faster. Phones and older computers are slower. Keep the tab open until it finishes; you can copy the lines so far at any time."
+      "a": "It depends on your device. On a recent computer, <strong>Fast</strong> takes about a third of the recording’s length (an hour of audio in about 20 minutes), and <strong>Accurate</strong> about as long as the recording itself. Phones and older computers are slower. Keep the tab open until it finishes; you can copy the lines so far at any time."
     },
     {
       "q": "Which languages does it understand?",

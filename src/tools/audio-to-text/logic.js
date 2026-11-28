@@ -3,8 +3,8 @@
 // and the TXT, SRT and VTT formats.
 
 export const MODELS = {
-  'whisper-base-1': { label: 'Accurate', mb: 75, note: 'Whisper base. Fewer mistakes; about twice as slow.' },
-  'whisper-tiny-1': { label: 'Fast', mb: 40, note: 'Whisper tiny. Quick, and fine for clear speech.' },
+  'whisper-base-1': { label: 'Accurate', mb: 75, note: 'Whisper base. Fewer mistakes, but about three times slower: roughly as long as the recording.' },
+  'whisper-tiny-1': { label: 'Fast', mb: 40, note: 'Whisper tiny. About three times faster, and fine for clear speech and long recordings.' },
 };
 export const DEFAULT_MODEL = 'whisper-base-1';
 

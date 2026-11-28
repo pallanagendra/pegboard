@@ -15,3 +15,6 @@ Thumbs.db
 !.vscode/extensions.json
 .idea/
 *.log
+
+# downloads used by scripts/models/prepare.py
+.model-cache/

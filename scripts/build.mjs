@@ -418,6 +418,15 @@ ${toolBody}
     "form-action 'self'",
     "object-src 'none'",
   ].join('; ');
+  // Tools that run AI models ("isolate": true in meta.json) get a cross-origin isolated page, which lets
+  // ONNX Runtime use every processor core (SharedArrayBuffer). Everything they load is from this site,
+  // so require-corp blocks nothing. Workers started from such a page must send the same header, so the
+  // shared scripts (the HEIC decoder's worker) and the runtime's thread workers carry it too.
+  const isolateHeaders = '  Cross-Origin-Opener-Policy: same-origin\n  Cross-Origin-Embedder-Policy: require-corp\n';
+  const isolated = tools
+    .filter((t) => t.isolate)
+    .map((t) => `/tools/${t.slug}/\n${isolateHeaders}\n/tools/${t.slug}/*\n${isolateHeaders}`)
+    .join('\n');
   await writeOut(
     '_headers',
     `/*
@@ -428,10 +437,17 @@ ${toolBody}
 ${isProd ? '' : '  X-Robots-Tag: noindex, nofollow\n'}
 /assets/vendor/*
   Cache-Control: public, max-age=31536000, immutable
+  Cross-Origin-Embedder-Policy: require-corp
 
 /assets/fonts/*
   Cache-Control: public, max-age=31536000, immutable
-`,
+
+/assets/models/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/js/*
+  Cross-Origin-Embedder-Policy: require-corp
+${isolated ? `\n${isolated}` : ''}`,
   );
 
   await writeOut(

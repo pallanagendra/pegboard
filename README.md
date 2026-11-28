@@ -19,11 +19,13 @@ Small web tools that do one job well: 27 of them, live at https://tools.nexwaves
 | Barcode generator | Generators | `/tools/barcode-generator/` |
 | Password generator | Generators | `/tools/password-generator/` |
 | Color picker | Web & developer | `/tools/color-picker/` |
+| Background remover *(draft)* | Images and PDF | `/tools/background-remover/` |
 | HEIC to JPG | Images and PDF | `/tools/heic-to-jpg/` |
 | JSON formatter | Web & developer | `/tools/json-formatter/` |
 | Merge PDF | Images and PDF | `/tools/merge-pdf/` |
 | Image resizer | Images and PDF | `/tools/image-resizer/` |
 | Days between dates | Calculators | `/tools/days-between-dates/` |
+| Audio to text *(draft)* | Text | `/tools/audio-to-text/` |
 | Image compressor | Images and PDF | `/tools/image-compressor/` |
 | Base64 encoder and decoder | Web & developer | `/tools/base64-encoder-decoder/` |
 | Image converter | Images and PDF | `/tools/image-converter/` |
@@ -59,6 +61,7 @@ src/tools/<slug>/
   tool.js                wires logic.js to the page
   icon.svg
 src/assets/              css, shared js, fonts, vendored libraries
+src/assets/models/       on-device AI models, split into parts (made by scripts/models/prepare.py)
 scripts/build.mjs        builds dist/ for an environment (SITE_ENV=dev|staging|production)
 scripts/check.mjs        fails the build on missing titles, broken links, oversized pages
 scripts/smoke.mjs        after deploy: checks every live page serves this exact commit
@@ -75,6 +78,12 @@ What changes per environment:
 | Search engines | blocked (`noindex`, `robots.txt`, `X-Robots-Tag`) | allowed, `sitemap.xml` generated |
 | Draft tools (`"status": "draft"`) | shown with a badge | left out |
 | Canonical URLs | — | from `SITE_URL` |
+
+## On-device AI
+
+The background remover and audio to text run AI models in the visitor's browser with ONNX Runtime Web, so photos and recordings are never uploaded. `src/assets/js/ai-runtime.js` loads the runtime in a worker, downloads a model's parts from this site, checks its SHA-256 and keeps it in Cache Storage. Recent Chrome and Edge use the graphics card (WebGPU); everything else uses WebAssembly. Tools with `"isolate": true` in `meta.json` get cross-origin isolation headers, which let the runtime use every processor core.
+
+Models are prepared once with `python3 scripts/models/prepare.py` and committed (about 160 MB). See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for their sources and licenses.
 
 ## The pipeline
 

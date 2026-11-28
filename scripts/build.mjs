@@ -423,9 +423,11 @@ ${toolBody}
   // so require-corp blocks nothing. Workers started from such a page must send the same header, so the
   // shared scripts (the HEIC decoder's worker) and the runtime's thread workers carry it too.
   const isolateHeaders = '  Cross-Origin-Opener-Policy: same-origin\n  Cross-Origin-Embedder-Policy: require-corp\n';
+  // One rule per tool: Cloudflare's splat also matches the page itself, and a second rule would make it
+  // send the header twice ("require-corp, require-corp"), which browsers ignore.
   const isolated = tools
     .filter((t) => t.isolate)
-    .map((t) => `/tools/${t.slug}/\n${isolateHeaders}\n/tools/${t.slug}/*\n${isolateHeaders}`)
+    .map((t) => `/tools/${t.slug}/*\n${isolateHeaders}`)
     .join('\n');
   await writeOut(
     '_headers',

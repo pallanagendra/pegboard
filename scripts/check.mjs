@@ -53,6 +53,29 @@ for (const page of pages) {
   }
 }
 
+// Cloudflare joins the values when two _headers rules set the same header on a path, and browsers
+// ignore a doubled policy such as "Cross-Origin-Embedder-Policy: require-corp, require-corp".
+if (existsSync(path.join(ROOT, '_headers'))) {
+  const rules = [];
+  for (const line of (await readFile(path.join(ROOT, '_headers'), 'utf8')).split('\n')) {
+    if (!line.trim() || line.trim().startsWith('#')) continue;
+    if (!/^\s/.test(line)) rules.push({ pattern: line.trim(), names: [] });
+    else if (rules.length) rules.at(-1).names.push(line.slice(0, line.indexOf(':')).trim().toLowerCase());
+  }
+  const urlPaths = files.map((f) => `/${path.relative(ROOT, f).split(path.sep).join('/')}`.replace(/(^|\/)index\.html$/, '$1'));
+  for (const url of urlPaths) {
+    const seen = new Set();
+    for (const r of rules) {
+      const match = r.pattern.endsWith('*') ? url.startsWith(r.pattern.slice(0, -1)) : url === r.pattern;
+      if (!match) continue;
+      for (const name of r.names) {
+        if (seen.has(name)) problems.push(`_headers: ${url} gets ${name} from more than one rule`);
+        seen.add(name);
+      }
+    }
+  }
+}
+
 for (const required of ['index.html', '404.html', 'robots.txt', '_headers']) {
   if (!existsSync(path.join(ROOT, required))) problems.push(`missing ${required}`);
 }

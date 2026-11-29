@@ -1,0 +1,55 @@
+{
+  "name": "Background remover",
+  "title": "Remove Background from Image: Free AI, No Upload",
+  "h1": "Remove background from image",
+  "description": "Remove the background from a photo with AI that runs in your browser. Save a transparent PNG or put it on white or a color. Never uploaded.",
+  "summary": "Cut out people, pets and products with AI that runs on your device, not a server.",
+  "category": "files",
+  "isolate": true,
+  "order": 155,
+  "keywords": [
+    "remove background",
+    "background remover",
+    "remove bg",
+    "remove background from image",
+    "transparent background",
+    "transparent png",
+    "cut out",
+    "cutout",
+    "erase background",
+    "white background",
+    "product photo",
+    "sticker",
+    "ai",
+    "photo editor"
+  ],
+  "related": ["image-resizer", "image-converter", "image-compressor"],
+  "howTo": [
+    "Choose a photo, drop it on the page or paste it. The first time, your browser downloads the 45 MB AI model and keeps it, so later photos start straight away.",
+    "Wait a moment while the AI finds the subject. It runs on your device: on your graphics card in recent Chrome and Edge, otherwise on the processor.",
+    "Pick a <strong>transparent</strong>, <strong>white</strong> or <strong>colored</strong> background. Choose <strong>Crisp</strong> edges for products and logos, <strong>Soft</strong> for hair and fur, and <strong>Crop to the subject</strong> to trim the empty space.",
+    "Download a PNG or WebP to keep the transparency, or a JPG for a smaller file."
+  ],
+  "faq": [
+    {
+      "q": "Is my photo uploaded?",
+      "a": "No. The AI model downloads to your browser and your photo is processed on your own device. Nothing is sent to a server, and once the model is saved the tool works offline."
+    },
+    {
+      "q": "Why is the first photo slower?",
+      "a": "The first time, your browser downloads the AI model (about 45 MB) and saves it. Later photos skip that. In recent Chrome and Edge on a computer the model runs on the graphics card and takes a second or two; in other browsers it runs on the processor and can take 5 to 20 seconds."
+    },
+    {
+      "q": "Which photos work best?",
+      "a": "Photos with one clear subject, such as a person, a pet, a product or an object that stands out from the background. Busy scenes, glass and wispy hair can leave soft or patchy edges. Switch to <strong>Crisp</strong> edges to remove faint haze."
+    },
+    {
+      "q": "Can I use it for a passport photo?",
+      "a": "No. Passport offices reject photos that were edited, including a background replaced by software. Take the photo against a plain, light wall and size it with the <a href=\"../passport-photo-maker/\">passport photo maker</a>, which only crops and resizes."
+    },
+    {
+      "q": "Which AI model does it use?",
+      "a": "IS-Net, an open model for separating the main subject from the background (Apache 2.0 license), run by ONNX Runtime Web (MIT). Its weights are stored in a compact 8-bit form for a smaller download and restored to full precision when it loads."
+    }
+  ]
+}

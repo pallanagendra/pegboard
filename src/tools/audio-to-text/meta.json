@@ -1,0 +1,62 @@
+{
+  "name": "Audio to text",
+  "title": "Audio and Video to Text: Free AI Transcription, No Upload",
+  "h1": "Transcribe audio and video to text",
+  "description": "Turn recordings and videos into text and SRT subtitles with Whisper AI running in your browser. 99 languages. Your file is never uploaded.",
+  "summary": "Transcribe recordings and videos into text and subtitles with AI that runs on your device.",
+  "category": "text",
+  "isolate": true,
+  "order": 205,
+  "keywords": [
+    "audio to text",
+    "transcribe",
+    "transcription",
+    "speech to text",
+    "voice to text",
+    "video to text",
+    "mp3 to text",
+    "mp4 to text",
+    "subtitles",
+    "captions",
+    "srt",
+    "vtt",
+    "whisper",
+    "voice memo",
+    "meeting notes",
+    "translate audio",
+    "ai"
+  ],
+  "related": ["word-counter", "case-converter"],
+  "howTo": [
+    "Choose an audio or video file, or drop it on the page. Voice memos, meeting recordings, lectures and phone videos all work.",
+    "Pick <strong>Accurate</strong> for the best text or <strong>Fast</strong> for long recordings. The first time, your browser downloads the AI model and keeps it.",
+    "Leave the language on automatic, or choose it. Tick <strong>Translate to English</strong> to get English text from another language.",
+    "Lines appear as the AI listens. Copy the text, or download it as TXT, or as SRT or VTT subtitles for YouTube and video editors."
+  ],
+  "faq": [
+    {
+      "q": "Is my recording uploaded?",
+      "a": "No. Whisper, the speech recognition model, downloads to your browser and the audio is transcribed on your own device. Nothing is sent to a server, so it suits confidential meetings, interviews and voice notes. Once the model is saved, it works offline."
+    },
+    {
+      "q": "How long does it take?",
+      "a": "It depends on your device. On a recent computer, <strong>Fast</strong> takes about a third of the recording’s length (an hour of audio in about 20 minutes), and <strong>Accurate</strong> about as long as the recording itself. Phones and older computers are slower. Keep the tab open until it finishes; you can copy the lines so far at any time."
+    },
+    {
+      "q": "Which languages does it understand?",
+      "a": "Whisper knows 99 languages. English, Spanish, French, German, Portuguese, Italian and other widely spoken languages work best; less common languages make more mistakes, especially with the Fast model."
+    },
+    {
+      "q": "Which files can I use?",
+      "a": "Any audio or video file your browser can play: MP3, M4A, AAC, WAV, FLAC, OGG, WebM, MP4 and MOV, up to 2 GB. Only the sound is used. If a file won’t open, convert it to MP3 or try Chrome or Edge."
+    },
+    {
+      "q": "How accurate is it?",
+      "a": "Clear speech with little background noise comes out well, with punctuation. Names, jargon, heavy accents, music and people talking over each other cause mistakes, so read the transcript through before you rely on it. Speakers are not labeled."
+    },
+    {
+      "q": "Which AI model does it use?",
+      "a": "OpenAI’s Whisper (MIT license), in the tiny and base sizes, exported by the sherpa-onnx project and run by ONNX Runtime Web. Its weights are stored in a compact 8-bit form for a smaller download and restored to full precision when it loads."
+    }
+  ]
+}

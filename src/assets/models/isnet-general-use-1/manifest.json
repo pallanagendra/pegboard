@@ -1,0 +1,31 @@
+{
+  "id": "isnet-general-use-1",
+  "label": "IS-Net general use (background removal)",
+  "license": "Apache-2.0 (DIS / IS-Net by Xuebin Qin et al.)",
+  "homepage": "https://github.com/xuebinqin/DIS",
+  "source": "https://github.com/danielgatis/rembg/releases/download/v0.0.0/isnet-general-use.onnx",
+  "partSize": 20971520,
+  "files": {
+    "model": {
+      "size": 46792168,
+      "sha256": "8cc39dfee20c8d08387b10b185b2f26988059edb12dc73b0f6cfd0bc37015bfc",
+      "parts": [
+        "model-0.bin",
+        "model-1.bin",
+        "model-2.bin"
+      ]
+    }
+  },
+  "input": "input_image",
+  "size": 1024,
+  "mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "std": [
+    1,
+    1,
+    1
+  ]
+}

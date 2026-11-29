@@ -5,7 +5,6 @@
   "description": "Remove the background from a photo with AI that runs in your browser. Save a transparent PNG or put it on white or a color. Never uploaded.",
   "summary": "Cut out people, pets and products with AI that runs on your device, not a server.",
   "category": "files",
-  "status": "draft",
   "isolate": true,
   "order": 155,
   "keywords": [

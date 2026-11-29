@@ -5,7 +5,6 @@
   "description": "Turn recordings and videos into text and SRT subtitles with Whisper AI running in your browser. 99 languages. Your file is never uploaded.",
   "summary": "Transcribe recordings and videos into text and subtitles with AI that runs on your device.",
   "category": "text",
-  "status": "draft",
   "isolate": true,
   "order": 205,
   "keywords": [

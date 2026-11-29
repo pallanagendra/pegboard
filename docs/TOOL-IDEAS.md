@@ -17,6 +17,7 @@ Effort: **S** = an evening, **M** = a weekend.
 | 0.5.0 | Background remover, audio and video to text (both run AI on the visitor's device) |
 | 0.6.0 | Passport photo maker: 4-copy 4 × 6 sheet, optional touch-ups (off by default, flagged when used); disclaimers on the tool, in the footer and on the About page |
 | 0.6.1 | Passport photo maker: print sheets for India too (3.5 × 4.5 cm), so every document has both sheets |
+| 0.6.2 | Cloudflare Web Analytics allowed by the Content-Security-Policy (it was blocked); About page says what it counts |
 
 Still to build: margin calculator, salary to hourly, meta description checker. Natural next steps from 0.3.0: JPG to PDF and split PDF as their own pages, reusing the Merge PDF code.
 
@@ -132,7 +133,7 @@ Google says its AI Overviews and AI Mode use the same ranking systems as normal 
 2. **Genuine mentions.** Show HN, Product Hunt, AlternativeTo, relevant Reddit communities (follow their rules), a "how I built this" post on dev.to, and a short post per tool on the NexWave WordPress blog. Avoid paid or fake mentions.
 3. **Focused pages for specific searches,** each with real explanation — a few good ones beat many thin ones.
 4. **Share images** (`og:image`, 1200×630) so links look good in chats and social posts, and **IndexNow** pings so Bing and others pick up new pages within minutes.
-5. **Measure without cookies.** Turn on Cloudflare Web Analytics; add `https://static.cloudflareinsights.com` to `script-src` and `https://cloudflareinsights.com` to `connect-src` in the Content-Security-Policy in `scripts/build.mjs`.
+5. **Measure without cookies** (done in 0.6.2). Cloudflare Web Analytics is on; the policy allows `https://static.cloudflareinsights.com` to `script-src` and `https://cloudflareinsights.com` to `connect-src` in the Content-Security-Policy in `scripts/build.mjs`.
 6. **Make it installable** (web app manifest + service worker) so the tools work offline and live on a phone's home screen.
 7. **Ship something every week or two.** Each tool is a new page that can rank and a reason to come back.
 

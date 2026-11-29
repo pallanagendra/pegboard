@@ -1,8 +1,9 @@
 // Passport photo maker: the official sizes, the crop geometry and the checks.
 // Nothing here touches the browser, so tests can import it.
 //
-// The tool only crops and resizes. It never changes the background or the face, because
-// passport agencies reject photos that were retouched or edited with AI.
+// The tool crops and resizes. It never changes the background or the face, because passport
+// agencies reject photos that were retouched or edited with AI. Light touch-ups (brightness,
+// contrast, color, warmth, sharpness) exist, but start at zero and are flagged when used.
 
 const KB = 1024;
 const MB = 1024 * 1024;
@@ -18,6 +19,7 @@ const MM = 1 / 25.4; // millimetres to inches
  *   eyes       eye line measured up from the bottom edge, where the document gives one;
  *              otherwise crownGap says how far below the top edge the top of the head should sit
  *   file       the saved photo: allowed pixel widths, size limits, and whether it's meant for an online form
+ *   official   the issuing authority's own photo rules, linked from the disclaimer (none for Schengen: each consulate has its own page)
  *
  * Canada is left out on purpose: it only accepts photos taken by a commercial photographer.
  */
@@ -33,6 +35,7 @@ export const DOCS = {
     background: 'Plain white or off-white background',
     glasses: 'No glasses',
     recent: 'Taken in the last 6 months',
+    official: { name: 'U.S. Department of State', url: 'https://travel.state.gov/content/travel/en/passports/requirements/photos.html' },
     help: 'For renewing online or applying on paper. Printed photo: 2 × 2 inches, head 1 to 1⅜ inches from chin to top of hair. Online upload: a file between 54 KB and 10 MB.',
   },
   'us-visa': {
@@ -46,6 +49,7 @@ export const DOCS = {
     background: 'Plain white or off-white background',
     glasses: 'No glasses',
     recent: 'Taken in the last 6 months',
+    official: { name: 'U.S. Department of State', url: 'https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/photos.html' },
     help: 'For the DS-160 visa form and the DV lottery entry. Digital photo: a square JPG of 600 × 600 pixels, no larger than 240 KB, head 50% to 69% of the height.',
   },
   'in-passport': {
@@ -59,6 +63,7 @@ export const DOCS = {
     background: 'Plain white background',
     glasses: 'No glasses',
     recent: 'A recent photo that looks like you now',
+    official: { name: 'Passport Seva', url: 'https://www.passportindia.gov.in/' },
     help: 'For uploading with a Passport Seva application. Digital photo: 630 × 810 pixels, white background, face filling 80% to 85% of the photo.',
     note: 'India’s guideline doesn’t say how the 80% to 85% is measured. The guides here measure from the top of your hair to your chin, the whole head it asks you to show.',
   },
@@ -73,6 +78,7 @@ export const DOCS = {
     background: 'Plain cream or light grey background',
     glasses: 'Glasses off if you can; otherwise no glare and no tinted lenses',
     recent: 'Taken in the last month',
+    official: { name: 'HM Passport Office (GOV.UK)', url: 'https://www.gov.uk/photos-for-passports' },
     help: 'For a paper application. Printed photo: 45 mm high by 35 mm wide, 29 to 34 mm from chin to the top of the head (not the hair).',
     note: 'Applying online? Don’t use this: upload your original, uncropped photo and the passport service crops it for you. For paper forms the photos must be professionally printed; HM Passport Office says home prints are unlikely to be good enough.',
   },
@@ -87,8 +93,9 @@ export const DOCS = {
     background: 'Plain white or light grey background',
     glasses: 'No glasses',
     recent: 'Taken in the last 6 months',
+    official: { name: 'Australian Passport Office', url: 'https://www.passports.gov.au/passport-photos' },
     help: 'Printed photo: 35 to 40 mm wide by 45 to 50 mm high, 32 to 36 mm from chin to the top of the head (not the hair).',
-    note: 'Have the sheet printed at a photo lab or kiosk on glossy paper. The Australian Passport Office doesn’t accept inkjet prints.',
+    note: 'Have the sheet printed at a photo lab or kiosk on glossy paper. The Australian Passport Office doesn’t accept inkjet prints. It also recommends a professional photo provider and advises against online photo services and apps, because of the risk of identity fraud. This tool never uploads your photo, but their advice comes first.',
   },
   'schengen-visa': {
     label: 'Schengen visa (Europe)',
@@ -107,6 +114,21 @@ export const DOCS = {
 };
 
 export const docFor = (id) => DOCS[id] || DOCS['us-passport'];
+
+/** Every authority named in the disclaimer, so it's clear the tool belongs to none of them. */
+export const AUTHORITIES = ['the U.S. Department of State', 'HM Passport Office', 'the Australian Passport Office', 'India’s Ministry of External Affairs (Passport Seva)', 'any embassy, consulate or visa centre'];
+
+/**
+ * The disclaimer shown with every document, as HTML: not a government service, no promise of acceptance,
+ * and where to check the current rules. Only fixed text and the document's own link go into it.
+ */
+export function disclaimerHtml(doc) {
+  const names = `${AUTHORITIES.slice(0, -1).join(', ')} or ${AUTHORITIES.at(-1)}`;
+  const check = doc.official
+    ? `Rules change, so check the <a href="${doc.official.url}" rel="noopener" target="_blank">${doc.official.name} photo rules</a> before you apply.`
+    : 'Rules change and differ between consulates, so check the photo rules on the website of the consulate or visa centre you’re applying to.';
+  return `<strong>Not a government service.</strong> This free tool isn’t affiliated with or endorsed by ${names}. It can’t promise your photo will be accepted: the office that handles your application decides. ${check}`;
+}
 
 /** Width divided by height. */
 export const aspect = (doc) => doc.ratio[0] / doc.ratio[1];
@@ -216,6 +238,135 @@ export function sheetLayout({ sheet = [6, 4], dpi = 300, photo = [2, 2], count =
 }
 
 /**
+ * Four copies on a 6 × 4 inch print, two by two, with the instructions in the space beside them.
+ * 35 × 45 mm photos fit with a gap and a margin to cut along. 2 × 2 inch photos only fit edge to
+ * edge: together they fill the 4-inch side, so `edgeToEdge` is true and the sheet must be printed
+ * borderless at actual size (any trimming by the printer or lab cuts into the photos).
+ * Sizes in inches; the result is in pixels.
+ */
+export function fourUpLayout({ photo = [2, 2], dpi = 300, sheet = [6, 4], gap = 0.2, margin = 0.12 } = {}) {
+  const width = Math.round(sheet[0] * dpi);
+  const height = Math.round(sheet[1] * dpi);
+  const w = Math.round(photo[0] * dpi);
+  const h = Math.round(photo[1] * dpi);
+  let g = Math.round(gap * dpi);
+  let m = Math.round(margin * dpi);
+  let edgeToEdge = false;
+  if (2 * w + g > width - 2 * m || 2 * h + g > height - 2 * m) {
+    g = 0;
+    m = 0;
+    edgeToEdge = true;
+  }
+  if (2 * w > width || 2 * h > height) throw new RangeError('Four of these photos don’t fit on the sheet.');
+  const gridW = 2 * w + g;
+  const gridH = 2 * h + g;
+  const left = Math.round((width - gridW) / 2);
+  const top = Math.round((height - gridH) / 2);
+  const photos = [];
+  for (let row = 0; row < 2; row++) for (let col = 0; col < 2; col++) photos.push({ x: left + col * (w + g), y: top + row * (h + g) });
+  const pad = Math.round(0.08 * dpi);
+  const textX = left + gridW + pad;
+  return { width, height, w, h, gap: g, edgeToEdge, photos, text: { x: textX, y: top, width: Math.max(0, width - textX - pad), height: gridH } };
+}
+
+// ------------------------------------------------------------ touch-ups
+
+/**
+ * Light corrections, all at zero to start with. The ranges are kept small on purpose: they can rescue a
+ * photo that came out a little dark or flat, not change how someone looks. Passport offices in the US,
+ * UK and Australia reject photos changed with software, so the tool warns whenever one is in use.
+ */
+export const TOUCHUPS = [
+  { key: 'brightness', label: 'Brightness', min: -50, max: 50 },
+  { key: 'contrast', label: 'Contrast', min: -50, max: 50 },
+  { key: 'saturation', label: 'Color', min: -50, max: 50 },
+  { key: 'warmth', label: 'Warmth', min: -50, max: 50 },
+  { key: 'sharpness', label: 'Sharpness', min: 0, max: 100 },
+];
+
+export const NO_TOUCHUPS = Object.freeze(Object.fromEntries(TOUCHUPS.map((t) => [t.key, 0])));
+
+/** Keep each setting a whole number inside its range; anything missing is 0. */
+export function cleanTouchups(s = {}) {
+  return Object.fromEntries(TOUCHUPS.map((t) => [t.key, clamp(Math.round(Number(s[t.key]) || 0), t.min, t.max)]));
+}
+
+/** True when nothing would change. */
+export const isUntouched = (s) => TOUCHUPS.every((t) => !Math.round(Number(s?.[t.key]) || 0));
+
+/** The touch-ups in use, for the note under the photo: "brightness +12, sharpness 30". */
+export function describeTouchups(s) {
+  const c = cleanTouchups(s);
+  return TOUCHUPS.filter((t) => c[t.key]).map((t) => `${t.label.toLowerCase()} ${t.min < 0 && c[t.key] > 0 ? '+' : ''}${c[t.key]}`).join(', ');
+}
+
+/**
+ * Lookup tables for brightness, contrast and warmth, one per channel.
+ * Brightness is a gamma curve (black and white stay put, mid-tones move), contrast pivots on mid-grey,
+ * and warmth nudges red up and blue down (or the other way) by at most 8%.
+ */
+export function toneTables(settings) {
+  const s = cleanTouchups(settings);
+  const gamma = 2 ** ((-s.brightness / 50) * 0.6);
+  const k = 1 + s.contrast / 100;
+  const warm = (s.warmth / 50) * 0.08;
+  const tables = { r: new Uint8ClampedArray(256), g: new Uint8ClampedArray(256), b: new Uint8ClampedArray(256) };
+  for (let v = 0; v < 256; v++) {
+    const toned = ((255 * (v / 255) ** gamma - 127.5) * k) + 127.5;
+    tables.r[v] = Math.round(toned * (1 + warm));
+    tables.g[v] = Math.round(toned);
+    tables.b[v] = Math.round(toned * (1 - warm));
+  }
+  return tables;
+}
+
+/**
+ * Apply the touch-ups to RGBA pixels in place. Tone and color first, then sharpening
+ * (an unsharp mask over each pixel and its 8 neighbours). Alpha is left alone.
+ */
+export function applyTouchups(data, width, height, settings) {
+  const s = cleanTouchups(settings);
+  if (isUntouched(s)) return data;
+  const t = toneTables(s);
+  const sat = 1 + (s.saturation / 50) * 0.6;
+  for (let i = 0; i < data.length; i += 4) {
+    let r = t.r[data[i]];
+    let g = t.g[data[i + 1]];
+    let b = t.b[data[i + 2]];
+    if (sat !== 1) {
+      const l = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      r = l + (r - l) * sat;
+      g = l + (g - l) * sat;
+      b = l + (b - l) * sat;
+    }
+    data[i] = r;
+    data[i + 1] = g;
+    data[i + 2] = b;
+  }
+  if (s.sharpness > 0 && width > 2 && height > 2) {
+    const amount = (s.sharpness / 100) * 1.2;
+    const src = data.slice();
+    const row = width * 4;
+    for (let y = 0; y < height; y++) {
+      const up = (y > 0 ? y - 1 : y) * row;
+      const mid = y * row;
+      const down = (y < height - 1 ? y + 1 : y) * row;
+      for (let x = 0; x < width; x++) {
+        const l = (x > 0 ? x - 1 : x) * 4;
+        const c = x * 4;
+        const r = (x < width - 1 ? x + 1 : x) * 4;
+        for (let ch = 0; ch < 3; ch++) {
+          const blur = (src[up + l + ch] + src[up + c + ch] + src[up + r + ch] + src[mid + l + ch] + src[mid + c + ch] + src[mid + r + ch] + src[down + l + ch] + src[down + c + ch] + src[down + r + ch]) / 9;
+          const v = src[mid + c + ch];
+          data[mid + c + ch] = v + amount * (v - blur);
+        }
+      }
+    }
+  }
+  return data;
+}
+
+/**
  * Write the print resolution into a JPG so that "print at actual size" comes out right
  * (600 pixels at 300 dpi = 2 inches). Browsers save JPGs without one. Only the standard
  * JFIF header is touched; anything else is returned unchanged.
@@ -272,5 +423,7 @@ export function backgroundCheck(left, right) {
 /** "uk-passport" + "photo" → "uk-passport-photo-827x1063.jpg" */
 export function fileName(docId, kind, ext, width = 0, height = 0) {
   const id = DOCS[docId] ? docId : 'us-passport';
-  return kind === 'sheet' ? `${id}-photos-4x6-print.${ext}` : `${id}-photo-${width}x${height}.${ext}`;
+  if (kind === 'sheet') return `${id}-photos-4x6-print.${ext}`;
+  if (kind === 'sheet4') return `${id}-4-photos-4x6-print.${ext}`;
+  return `${id}-photo-${width}x${height}.${ext}`;
 }

@@ -18,6 +18,8 @@
             <h2 class="pp-rules__title">What this tool can’t check for you</h2>
             <ul data-rules></ul>
           </div>
+
+          <p class="pp-disclaimer" data-disclaimer></p>
         </form>
 
         <section class="panel workspace__sticky" aria-labelledby="pp-out-title">
@@ -27,7 +29,7 @@
           </div>
 
           <div class="files-empty" data-empty>
-            <p>Your photo appears here with guide lines for the head size. It’s cropped and resized on this device: never uploaded, and never retouched.</p>
+            <p>Your photo appears here with guide lines for the head size. It’s cropped and resized on this device and never uploaded. Touch-ups stay off unless you turn them on.</p>
             <button type="button" class="button button--small" data-sample>Try a sample drawing</button>
           </div>
 
@@ -41,11 +43,19 @@
               <div class="range"><input id="pp-zoom" type="range" min="100" max="400" step="1" value="100" data-zoom><output for="pp-zoom" data-suffix="%"></output></div>
             </div>
 
+            <details class="pp-touch" data-touch>
+              <summary>Touch-ups <span class="pp-touch__state" data-touch-state>Off</span></summary>
+              <p class="pp-note">Passport offices check for edited photos, and the US, UK and Australia reject photos changed with software. For an official photo, leave these at zero; if it came out too dark or too light, retaking it in better light is safer.</p>
+              <div class="pp-touch__fields" data-touch-fields></div>
+              <button type="button" class="button button--small" data-touch-reset disabled>Reset touch-ups</button>
+            </details>
+
             <ul class="checks-list pp-checks" data-checks aria-live="polite"></ul>
 
             <div class="actions">
               <button type="button" class="button button--primary" data-download="photo" disabled>Download photo</button>
-              <button type="button" class="button" data-download="sheet" disabled>Download 4 × 6 print sheet</button>
+              <button type="button" class="button" data-download="sheet" disabled>4 × 6 sheet</button>
+              <button type="button" class="button" data-download="sheet4" disabled>4 × 6 sheet, 4 copies</button>
             </div>
             <p class="field__help mt-0" data-output-note></p>
           </div>

@@ -209,3 +209,103 @@ test('passport: background check reads brightness and evenness, without changing
 
   assert.equal(pp.backgroundCheck(new Uint8ClampedArray(0), new Uint8ClampedArray(0)).ok, false);
 });
+
+// ------------------------------------------------------------ 4-copy sheet
+
+test('passport: four 35 × 45 mm photos fit a 6 × 4 print two by two, with gaps and margins', () => {
+  const s = pp.fourUpLayout({ photo: pp.DOCS['uk-passport'].print.inches });
+  assert.equal(s.edgeToEdge, false);
+  assert.deepEqual([s.width, s.height, s.w, s.h, s.gap], [1800, 1200, 413, 531, 60]);
+  assert.equal(s.photos.length, 4);
+  for (const p of s.photos) {
+    assert.ok(p.x >= 36 && p.x + s.w <= s.width - 36, 'inside the side margins');
+    assert.ok(p.y >= 36 && p.y + s.h <= s.height - 36, 'inside the top and bottom margins');
+  }
+  assert.equal(s.photos[1].x - s.photos[0].x, s.w + s.gap);
+  assert.equal(s.photos[2].y - s.photos[0].y, s.h + s.gap);
+  assert.ok(s.text.x >= s.photos[1].x + s.w && s.text.width > 300, 'room for the instructions beside the photos');
+});
+
+test('passport: four 2 × 2 inch photos only fit edge to edge on a 6 × 4 print', () => {
+  const s = pp.fourUpLayout({ photo: pp.DOCS['us-passport'].print.inches });
+  assert.equal(s.edgeToEdge, true);
+  assert.equal(s.gap, 0);
+  assert.deepEqual(s.photos.map((p) => [p.x, p.y]), [[300, 0], [900, 0], [300, 600], [900, 600]]);
+  assert.equal(s.photos[3].y + s.h, s.height, 'the block fills the full 4-inch side');
+  assert.throws(() => pp.fourUpLayout({ photo: [3.5, 2.5] }), /don’t fit/);
+  assert.equal(pp.fileName('us-passport', 'sheet4', 'jpg'), 'us-passport-4-photos-4x6-print.jpg');
+});
+
+// ------------------------------------------------------------ touch-ups
+
+const px = (...rgb) => Uint8ClampedArray.from(rgb.flatMap((c) => [...c, 255]));
+
+test('passport: touch-ups start at zero and stay inside small ranges', () => {
+  assert.equal(pp.isUntouched(pp.NO_TOUCHUPS), true);
+  assert.equal(pp.isUntouched({}), true);
+  assert.equal(pp.isUntouched({ contrast: 3 }), false);
+  assert.deepEqual(pp.cleanTouchups({ brightness: 500, sharpness: -4, saturation: '7.6', other: 9 }), { brightness: 50, contrast: 0, saturation: 8, warmth: 0, sharpness: 0 });
+  assert.equal(pp.describeTouchups({ brightness: 12, warmth: -5, sharpness: 30 }), 'brightness +12, warmth -5, sharpness 30');
+  assert.equal(pp.describeTouchups({}), '');
+});
+
+test('passport: no touch-ups leave every pixel exactly as it was', () => {
+  const data = px([10, 120, 250], [0, 0, 0], [255, 255, 255]);
+  const before = data.slice();
+  pp.applyTouchups(data, 3, 1, pp.NO_TOUCHUPS);
+  assert.deepEqual(data, before);
+  const t = pp.toneTables(pp.NO_TOUCHUPS);
+  for (let v = 0; v < 256; v++) assert.ok(t.r[v] === v && t.g[v] === v && t.b[v] === v);
+});
+
+test('passport: brightness lifts the mid-tones but keeps black and white; contrast spreads them', () => {
+  const bright = pp.toneTables({ brightness: 30 });
+  assert.equal(bright.g[0], 0);
+  assert.equal(bright.g[255], 255);
+  assert.ok(bright.g[128] > 140);
+  assert.ok(pp.toneTables({ brightness: -30 }).g[128] < 116);
+  const contrast = pp.toneTables({ contrast: 40 });
+  assert.ok(contrast.g[64] < 64 && contrast.g[192] > 192);
+  for (let v = 1; v < 256; v++) assert.ok(contrast.g[v] >= contrast.g[v - 1] && bright.g[v] >= bright.g[v - 1], 'curves never reverse');
+});
+
+test('passport: warmth moves red and blue in opposite directions; color can go to grey', () => {
+  const warm = pp.toneTables({ warmth: 50 });
+  assert.ok(warm.r[150] > 150 && warm.b[150] < 150 && warm.g[150] === 150);
+  const data = px([200, 100, 50]);
+  pp.applyTouchups(data, 1, 1, { saturation: -50 });
+  assert.ok(data[0] < 200 && data[2] > 50, 'less colourful, toward grey');
+  const more = px([200, 100, 50]);
+  pp.applyTouchups(more, 1, 1, { saturation: 50 });
+  assert.ok(more[0] > 200 && more[2] < 50, 'more colourful');
+  assert.equal(more[3], 255, 'alpha untouched');
+});
+
+test('passport: sharpening leaves flat areas alone and strengthens edges', () => {
+  const w = 4;
+  const h = 3;
+  const flat = new Uint8ClampedArray(w * h * 4).fill(140);
+  pp.applyTouchups(flat, w, h, { sharpness: 100 });
+  assert.ok(flat.every((v, i) => (i % 4 === 3 ? true : v === 140)));
+  // left half dark, right half light: the pixels next to the edge get pushed apart
+  const edge = new Uint8ClampedArray(w * h * 4);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) edge.fill(x < 2 ? 80 : 180, (y * w + x) * 4, (y * w + x) * 4 + 3);
+  pp.applyTouchups(edge, w, h, { sharpness: 100 });
+  assert.ok(edge[(1 * w + 1) * 4] < 80 && edge[(1 * w + 2) * 4] > 180);
+});
+
+test('passport: every document shows the not-a-government-service disclaimer and where to check the rules', () => {
+  for (const [id, doc] of Object.entries(pp.DOCS)) {
+    const html = pp.disclaimerHtml(doc);
+    assert.match(html, /^<strong>Not a government service\.<\/strong>/, id);
+    assert.match(html, /can’t promise your photo will be accepted/, id);
+    for (const name of pp.AUTHORITIES) assert.ok(html.includes(name), `${id} names ${name}`);
+    if (id === 'schengen-visa') {
+      assert.equal(doc.official, undefined);
+      assert.match(html, /consulate or visa centre you’re applying to/);
+    } else {
+      assert.match(doc.official.url, /^https:\/\/(travel\.state\.gov|www\.passportindia\.gov\.in|www\.gov\.uk|www\.passports\.gov\.au)\//, `${id} links to the government's own site`);
+      assert.ok(html.includes(`href="${doc.official.url}" rel="noopener"`), id);
+    }
+  }
+});

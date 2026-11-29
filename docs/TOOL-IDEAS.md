@@ -15,6 +15,7 @@ Effort: **S** = an evening, **M** = a weekend.
 | 0.3.0 | HEIC to JPG (and HEIC support in every image tool), Merge PDF (photos become pages too) |
 | 0.4.0 | Passport photo maker (US, India, UK, Australia, Schengen visa); an all-tools menu on every page with search and recently used tools |
 | 0.5.0 | Background remover, audio and video to text (both run AI on the visitor's device) |
+| 0.6.0 | Passport photo maker: 4-copy 4 × 6 sheet, optional touch-ups (off by default, flagged when used); disclaimers on the tool, in the footer and on the About page |
 
 Still to build: margin calculator, salary to hourly, meta description checker. Natural next steps from 0.3.0: JPG to PDF and split PDF as their own pages, reusing the Merge PDF code.
 

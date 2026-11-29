@@ -1,7 +1,10 @@
 import { decode, render, encode } from '../../assets/js/image-engine.js';
 import { isImage, formatBytes, fitToSize } from '../../assets/js/image-core.js';
 import { readForm, persistForm, downloadBlob, toast, debounce } from '../../assets/js/ui.js';
-import { DOCS, docFor, aspect, guides, cropRect, initialView, panBy, zoomAt, maxZoom, outputSize, printDpi, sheetLayout, setJpegDpi, sizeCheck, backgroundCheck, fileName } from './logic.js';
+import {
+  DOCS, docFor, aspect, guides, cropRect, initialView, panBy, zoomAt, maxZoom, outputSize, printDpi, sheetLayout, fourUpLayout, setJpegDpi, sizeCheck, backgroundCheck, fileName,
+  TOUCHUPS, NO_TOUCHUPS, cleanTouchups, isUntouched, describeTouchups, applyTouchups, disclaimerHtml,
+} from './logic.js';
 
 const root = document.querySelector('[data-tool]');
 const $ = (sel) => root.querySelector(sel);
@@ -10,6 +13,7 @@ const docSelect = $('[data-docs]');
 const docHelp = $('[data-doc-help]');
 const docNote = $('[data-doc-note]');
 const rules = $('[data-rules]');
+const disclaimer = $('[data-disclaimer]');
 const hint = $('[data-hint]');
 const frame = $('[data-frame]');
 const dropzone = $('[data-dropzone]');
@@ -24,6 +28,11 @@ const note = $('[data-output-note]');
 const sourceInfo = $('[data-source-info]');
 const photoBtn = $('[data-download="photo"]');
 const sheetBtn = $('[data-download="sheet"]');
+const sheet4Btn = $('[data-download="sheet4"]');
+const touch = $('[data-touch]');
+const touchFields = $('[data-touch-fields]');
+const touchState = $('[data-touch-state]');
+const touchReset = $('[data-touch-reset]');
 
 docSelect.innerHTML = Object.entries(DOCS).map(([id, d]) => `<option value="${id}">${d.label}</option>`).join('');
 persistForm(form, 'passport-photo-maker');
@@ -34,6 +43,7 @@ let view = null; // { zoom, cx, cy } in full-size pixels
 let output = null; // { blob, width, height, ext } ready to download
 let opening = 0; // newest photo being opened
 let preparing = 0; // newest set of files being made
+let touchups = { ...NO_TOUCHUPS }; // off for every new photo, and never remembered between visits
 
 const doc = () => docFor(readForm(form).doc);
 const ratio = () => aspect(doc());
@@ -52,6 +62,7 @@ async function open(file) {
     preview = makePreview(decoded);
     view = initialView(decoded, ratio());
     shape = doc().ratio.join(':');
+    setTouchups(NO_TOUCHUPS, { quiet: true });
     zoomInput.max = String(Math.round(maxZoom(decoded, ratio()) * 100));
     sourceInfo.textContent = `${decoded.width} × ${decoded.height} px`;
     empty.hidden = true;
@@ -142,6 +153,7 @@ function draw() {
   ctx.fillRect(0, 0, W, H);
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(preview.source, crop.sx * k, crop.sy * k, crop.sw * k, crop.sh * k, 0, 0, W, H);
+  if (!isUntouched(touchups)) touchUp(canvas);
 
   const d = doc();
   const g = guides(d);
@@ -208,6 +220,7 @@ function changed() {
   draw();
   photoBtn.disabled = true;
   sheetBtn.disabled = true;
+  sheet4Btn.disabled = true;
   prepare();
 }
 
@@ -278,7 +291,10 @@ function syncDoc() {
     `<strong>${d.recent}.</strong>`,
     '<strong>Not edited.</strong> No filters, retouching or AI. If the background or lighting is wrong, take the photo again.',
   ].map((r) => `<li>${r}</li>`).join('');
+  disclaimer.innerHTML = disclaimerHtml(d);
   sheetBtn.hidden = !d.print;
+  sheet4Btn.hidden = !d.print;
+  if (d.print) sheetBtn.textContent = `4 × 6 sheet, ${d.print.count} copies`;
   photoBtn.textContent = d.file.upload ? 'Download photo' : 'Download single photo';
   if (!decoded) return;
   // a different shape of photo (square or portrait) starts from a fresh view
@@ -294,12 +310,52 @@ form.addEventListener('submit', (e) => e.preventDefault());
 syncDoc();
 
 // ------------------------------------------------------------ making the files
-/** The cropped photo at this pixel size. Only cropped and resized: no pixels are retouched. */
+/** The cropped photo at this pixel size, with the touch-ups if any are on (they're off unless the person turns them on). */
 function renderPhoto(width, height) {
   const crop = cropRect(decoded, view, ratio());
   const plan = { width, height, sx: crop.sx, sy: crop.sy, sw: crop.sw, sh: crop.sh, dx: 0, dy: 0, dw: width, dh: height };
-  return render(decoded, plan, { background: '#ffffff' });
+  const c = render(decoded, plan, { background: '#ffffff' });
+  if (!isUntouched(touchups)) touchUp(c);
+  return c;
 }
+
+/** Apply the touch-ups to everything drawn in a canvas so far. */
+function touchUp(c) {
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  const img = ctx.getImageData(0, 0, c.width, c.height);
+  applyTouchups(img.data, c.width, c.height, touchups);
+  ctx.putImageData(img, 0, 0);
+}
+
+// ------------------------------------------------------------ touch-ups
+touchFields.innerHTML = TOUCHUPS.map((t) => `<div class="field"><label for="pp-t-${t.key}">${t.label}</label><div class="range"><input id="pp-t-${t.key}" type="range" min="${t.min}" max="${t.max}" step="1" value="0" data-touch-key="${t.key}"><output for="pp-t-${t.key}"></output></div></div>`).join('');
+const touchInputs = [...touchFields.querySelectorAll('[data-touch-key]')];
+
+function setTouchups(next, { quiet = false } = {}) {
+  touchups = cleanTouchups(next);
+  for (const el of touchInputs) {
+    const v = touchups[el.dataset.touchKey];
+    el.value = String(v);
+    el.nextElementSibling.textContent = v > 0 && Number(el.min) < 0 ? `+${v}` : String(v);
+  }
+  const on = !isUntouched(touchups);
+  touch.classList.toggle('is-on', on);
+  touchState.textContent = on ? 'On: may be rejected' : 'Off';
+  touchReset.disabled = !on;
+  if (!quiet && decoded) {
+    draw();
+    photoBtn.disabled = true;
+    sheetBtn.disabled = true;
+    sheet4Btn.disabled = true;
+    prepare();
+  }
+}
+
+for (const el of touchInputs) {
+  el.addEventListener('input', () => setTouchups({ ...touchups, [el.dataset.touchKey]: Number(el.value) }));
+}
+touchReset.addEventListener('click', () => setTouchups(NO_TOUCHUPS));
+setTouchups(NO_TOUCHUPS, { quiet: true });
 
 async function withDpi(blob, dpi) {
   if (blob.type !== 'image/jpeg') return blob;
@@ -348,10 +404,15 @@ const prepare = debounce(async () => {
     output = { blob, width, height, ext: blob.type === 'image/png' ? 'png' : 'jpg' };
     showChecks({ width, height, enlarged, cropWidth: Math.round(crop.sw), background, size: sizeCheck(blob.size, file), bytes: blob.size, file });
     const parts = [`Photo: ${width} × ${height} px ${output.ext.toUpperCase()}, ${formatBytes(blob.size)}${file.upload ? '' : ', for a photo shop rather than an online form'}.`];
-    if (d.print) parts.push(`Print sheet: ${d.print.count} photos of ${d.print.label} on a 4 × 6 inch print.`);
+    if (d.print) {
+      parts.push(`Print sheets: ${d.print.count} or 4 photos of ${d.print.label} on a 4 × 6 inch print.`);
+      if (fourUpLayout({ photo: d.print.inches }).edgeToEdge) parts.push('Four 2 × 2 inch photos fill the whole 4-inch side, so print that sheet borderless at actual size and measure each photo.');
+    }
+    if (!isUntouched(touchups)) parts.push(`Touched up: ${describeTouchups(touchups)}.`);
     note.textContent = parts.join(' ');
     photoBtn.disabled = false;
     sheetBtn.disabled = false;
+    sheet4Btn.disabled = false;
   } catch (err) {
     if (gen !== preparing) return;
     note.textContent = '';
@@ -372,6 +433,9 @@ function showChecks({ width, height, enlarged, cropWidth, background, size, byte
         : [false, size.problem === 'small' ? `File is ${formatBytes(bytes)}, under the ${formatBytes(file.minBytes)} minimum. Use a larger, sharper photo.` : `File is ${formatBytes(bytes)}, over the ${formatBytes(file.maxBytes)} limit.`],
     );
   }
+  if (!isUntouched(touchups)) {
+    rows.push([false, 'Touch-ups are on. Passport offices in the US, UK and Australia reject photos changed with software. Reset them for an official photo.']);
+  }
   rows.push(
     background.ok
       ? [true, 'Background behind your head looks light and even.']
@@ -387,13 +451,29 @@ photoBtn.addEventListener('click', () => {
   downloadBlob(output.blob, fileName(readForm(form).doc, 'photo', output.ext, output.width, output.height));
 });
 
-sheetBtn.addEventListener('click', async () => {
+/** Wrap text to fit `width` pixels in the canvas's current font. */
+function wrapText(ctx, text, width) {
+  const lines = [];
+  let line = '';
+  for (const word of text.split(' ')) {
+    const next = line ? `${line} ${word}` : word;
+    if (line && ctx.measureText(next).width > width) {
+      lines.push(line);
+      line = word;
+    } else line = next;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+async function downloadSheet(kind, btn) {
   const d = doc();
   if (!decoded || !d.print) return;
-  sheetBtn.disabled = true;
+  btn.disabled = true;
   try {
     const dpi = 300;
-    const layout = sheetLayout({ dpi, photo: d.print.inches, count: d.print.count });
+    const four = kind === 'sheet4';
+    const layout = four ? fourUpLayout({ dpi, photo: d.print.inches }) : sheetLayout({ dpi, photo: d.print.inches, count: d.print.count });
     const photo = renderPhoto(layout.w, layout.h);
     const c = document.createElement('canvas');
     c.width = layout.width;
@@ -401,26 +481,56 @@ sheetBtn.addEventListener('click', async () => {
     const ctx = c.getContext('2d');
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, c.width, c.height);
+    for (const p of layout.photos) ctx.drawImage(photo, p.x, p.y);
     ctx.strokeStyle = '#9aa5af';
     ctx.lineWidth = 2;
-    for (const p of layout.photos) {
-      ctx.drawImage(photo, p.x, p.y);
-      ctx.strokeRect(p.x - 1, p.y - 1, layout.w + 2, layout.h + 2); // cut along the outside of this line
+    if (four && layout.edgeToEdge) {
+      // the photos touch: one cut line between them, and the sides of the block; top and bottom are the paper's edge
+      const x0 = layout.photos[0].x;
+      const y0 = layout.photos[0].y;
+      const mx = x0 + layout.w;
+      const my = y0 + layout.h;
+      ctx.beginPath();
+      ctx.moveTo(mx, y0);
+      ctx.lineTo(mx, y0 + 2 * layout.h);
+      ctx.moveTo(x0, my);
+      ctx.lineTo(x0 + 2 * layout.w, my);
+      ctx.moveTo(x0 - 1, y0);
+      ctx.lineTo(x0 - 1, y0 + 2 * layout.h);
+      ctx.moveTo(x0 + 2 * layout.w + 1, y0);
+      ctx.lineTo(x0 + 2 * layout.w + 1, y0 + 2 * layout.h);
+      ctx.stroke();
+    } else {
+      for (const p of layout.photos) ctx.strokeRect(p.x - 1, p.y - 1, layout.w + 2, layout.h + 2); // cut along the outside of this line
     }
     ctx.fillStyle = '#5d6a77';
-    ctx.font = '30px system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(`Print on 4 × 6 in photo paper at full size. Each photo should measure ${d.print.label}.`, c.width / 2, layout.photos[0].y + layout.h + 110);
+    if (four) {
+      ctx.font = '28px system-ui, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      const message = layout.edgeToEdge
+        ? `Print borderless on 4 × 6 in photo paper at actual size, with no “fit” or “expand” setting. The photos fill the paper’s full height. Each must measure ${d.print.label}: measure before you use one.`
+        : `Print on 4 × 6 in photo paper at actual size (turn off “fit to page”). Each photo should measure ${d.print.label}. Cut along the grey lines.`;
+      const lines = wrapText(ctx, message, layout.text.width);
+      lines.forEach((l, i) => ctx.fillText(l, layout.text.x, layout.text.y + 10 + i * 38));
+    } else {
+      ctx.font = '30px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`Print on 4 × 6 in photo paper at full size. Each photo should measure ${d.print.label}.`, c.width / 2, layout.photos[0].y + layout.h + 110);
+    }
     const blob = await withDpi(await encode(c, 'image/jpeg', 0.95), dpi);
     photo.width = photo.height = 0;
     c.width = c.height = 0;
-    downloadBlob(blob, fileName(readForm(form).doc, 'sheet', 'jpg'));
+    downloadBlob(blob, fileName(readForm(form).doc, kind, 'jpg'));
   } catch (err) {
     toast(err.message || 'The print sheet couldn’t be created.', { error: true });
   } finally {
-    sheetBtn.disabled = false;
+    btn.disabled = false;
   }
-});
+}
+
+sheetBtn.addEventListener('click', () => downloadSheet('sheet', sheetBtn));
+sheet4Btn.addEventListener('click', () => downloadSheet('sheet4', sheet4Btn));
 
 // ------------------------------------------------------------ sample
 /** A drawn figure (not a real person) so people can try the guides without their own photo. */

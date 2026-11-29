@@ -2,8 +2,8 @@
   "name": "Passport photo maker",
   "title": "Passport Photo Maker: US, UK, India and Schengen, No Upload",
   "h1": "Passport photo maker",
-  "description": "Size your own photo for a US, UK, Indian or Australian passport or a Schengen visa, with a 4x6 print sheet. Done on your device: no upload, no retouching.",
-  "summary": "Crop your own photo to the official size for six passports and visas, with a 4 × 6 print sheet.",
+  "description": "Size your own photo for a US, UK, Indian or Australian passport or a Schengen visa, with 4x6 print sheets of up to 4 copies. Done on your device.",
+  "summary": "Crop your own photo to the official size for six passports and visas, with 4 × 6 print sheets.",
   "category": "files",
   "order": 255,
   "keywords": [
@@ -33,7 +33,10 @@
     "print",
     "4x6",
     "crop",
-    "renewal"
+    "renewal",
+    "6x4",
+    "4 copies",
+    "brightness"
   ],
   "related": [
     "image-resizer",
@@ -44,7 +47,7 @@
     "Take a photo against a plain, light wall, in even light. Ask someone else to take it from a few feet away rather than taking a selfie.",
     "Choose the photo here and pick the document it’s for. The background, glasses and date rules for that document appear below the list.",
     "Drag and zoom until your <strong>chin rests on the lower line</strong> and the <strong>top of your head is inside the shaded band</strong>. That puts your head at the official size.",
-    "Download the photo for an online form, or the 4 × 6 print sheet to print at any photo counter. Cut out one photo and check its size with a ruler."
+    "Download the photo for an online form, or a 4 × 6 print sheet to print at any photo counter: the standard sheet, or one with 4 copies. Cut out one photo and check its size with a ruler."
   ],
   "faq": [
     {
@@ -53,7 +56,7 @@
     },
     {
       "q": "Does this tool change the background or retouch my photo?",
-      "a": "No, on purpose. Passport offices reject photos that were edited: the US Department of State refuses photos changed with filters, retouching or AI, and the UK, India and Canada say the same about computer-altered photos. This tool only crops and resizes your original photo. If the background or lighting is wrong, take the photo again."
+      "a": "It never changes the background or your face. There are optional touch-ups for brightness, contrast, color, warmth and sharpness, but they start at zero and the page warns you whenever one is on, because passport offices reject edited photos: the US Department of State refuses photos changed with software, filters or AI, and the UK and Australia say the same. For an official photo, leave them off; if the background or lighting is wrong, take the photo again."
     },
     {
       "q": "Which passport and visa photo sizes does it make?",
@@ -64,12 +67,16 @@
       "a": "Canada only accepts passport photos taken in person by a commercial photographer, with the studio’s name and address on the back, so a photo you size yourself would be refused."
     },
     {
-      "q": "How do I print the 4 × 6 sheet?",
-      "a": "Order it as a normal 4 × 6 inch print at a pharmacy, store or online photo service, or print it at home on photo paper at full size (turn off “fit to page”). Each photo has a thin line to cut along. Measure one before you send it. For UK and Australian passports use a photo lab rather than a home printer."
+      "q": "How do I print the 4 × 6 sheets?",
+      "a": "Order a sheet as a normal 4 × 6 inch print at a pharmacy, store or online photo service, or print it at home on photo paper at actual size (turn off “fit to page”). The standard sheet has 2 or 3 photos with room around them; the 4-copy sheet has 4. Four 2 × 2 inch US photos fill the paper’s whole 4-inch side, so print that one borderless with no “expand” setting, and use the standard sheet if the photos come out cut off or smaller than 2 inches. Measure a photo before you send it. For UK and Australian passports use a photo lab rather than a home printer."
     },
     {
       "q": "Will my photo be accepted?",
       "a": "No tool can promise that. This one gets the size and head position right and warns you about a dark or uneven background, but the passport office makes the final decision. Read the short list on this page of what it can’t check, such as glasses, expression and how recent the photo is."
+    },
+    {
+      "q": "Is this an official government tool?",
+      "a": "No. Pegboard is an independent, free website. It isn’t affiliated with or endorsed by the U.S. Department of State, HM Passport Office, the Australian Passport Office, India’s Passport Seva or any embassy or consulate, and it doesn’t submit anything for you. Photo rules change, so check the issuing office’s own website before you apply; the link for the document you choose is on this page."
     }
   ]
 }

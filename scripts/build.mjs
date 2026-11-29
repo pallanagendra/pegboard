@@ -406,12 +406,13 @@ ${toolBody}
   const csp = [
     "default-src 'self'",
     // 'wasm-unsafe-eval' lets the HEIC decoder run its WebAssembly; it does not allow eval() of JavaScript
-    "script-src 'self' 'wasm-unsafe-eval'",
+    // Cloudflare Web Analytics: Cloudflare adds its beacon to every page and it reports page views
+    "script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com",
     "worker-src 'self'",
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
     "font-src 'self'",
-    "connect-src 'self'",
+    "connect-src 'self' https://cloudflareinsights.com",
     'frame-src https:', // the iframe generator previews other sites
     "frame-ancestors 'self'",
     "base-uri 'self'",
@@ -420,7 +421,7 @@ ${toolBody}
   ].join('; ');
   // Tools that run AI models ("isolate": true in meta.json) get a cross-origin isolated page, which lets
   // ONNX Runtime use every processor core (SharedArrayBuffer). Everything they load is from this site,
-  // so require-corp blocks nothing. Workers started from such a page must send the same header, so the
+  // apart from Cloudflare's analytics beacon, which loads with CORS, so require-corp blocks nothing. Workers started from such a page must send the same header, so the
   // shared scripts (the HEIC decoder's worker) and the runtime's thread workers carry it too.
   const isolateHeaders = '  Cross-Origin-Opener-Policy: same-origin\n  Cross-Origin-Embedder-Policy: require-corp\n';
   // One rule per tool: Cloudflare's splat also matches the page itself, and a second rule would make it

@@ -16,6 +16,7 @@ Effort: **S** = an evening, **M** = a weekend.
 | 0.4.0 | Passport photo maker (US, India, UK, Australia, Schengen visa); an all-tools menu on every page with search and recently used tools |
 | 0.5.0 | Background remover, audio and video to text (both run AI on the visitor's device) |
 | 0.6.0 | Passport photo maker: 4-copy 4 × 6 sheet, optional touch-ups (off by default, flagged when used); disclaimers on the tool, in the footer and on the About page |
+| 0.6.1 | Passport photo maker: print sheets for India too (3.5 × 4.5 cm), so every document has both sheets |
 
 Still to build: margin calculator, salary to hourly, meta description checker. Natural next steps from 0.3.0: JPG to PDF and split PDF as their own pages, reusing the Merge PDF code.
 

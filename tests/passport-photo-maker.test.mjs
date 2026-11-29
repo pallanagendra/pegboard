@@ -123,7 +123,8 @@ test('passport: output size follows each document', () => {
   assert.equal(pp.printDpi(1200, passport), 600);
   assert.equal(pp.printDpi(600, visa), 300);
   assert.equal(pp.printDpi(827, pp.DOCS['schengen-visa']), 600);
-  assert.equal(pp.printDpi(630, pp.DOCS['in-passport']), 0);
+  assert.equal(pp.printDpi(630, pp.DOCS['in-passport']), 457); // 630 px over 3.5 cm, so the upload file also prints at size
+  assert.equal(pp.printDpi(600, { print: null }), 0);
 
   assert.deepEqual(pp.sizeCheck(40 * 1024, passport.file), { ok: false, problem: 'small' });
   assert.deepEqual(pp.sizeCheck(300 * 1024, passport.file), { ok: true, problem: '' });
@@ -308,4 +309,13 @@ test('passport: every document shows the not-a-government-service disclaimer and
       assert.ok(html.includes(`href="${doc.official.url}" rel="noopener"`), id);
     }
   }
+});
+
+test('passport: every document has both 4 × 6 print sheets', () => {
+  for (const [id, doc] of Object.entries(pp.DOCS)) {
+    assert.ok(doc.print, `${id} has a printed size`);
+    assert.equal(pp.sheetLayout({ photo: doc.print.inches, count: doc.print.count }).photos.length, doc.print.count, id);
+    assert.equal(pp.fourUpLayout({ photo: doc.print.inches }).photos.length, 4, id);
+  }
+  assert.equal(pp.fourUpLayout({ photo: pp.DOCS['in-passport'].print.inches }).edgeToEdge, false);
 });

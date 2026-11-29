@@ -13,7 +13,7 @@ const MM = 1 / 25.4; // millimetres to inches
  * Document specs, each from the issuing government's own guidance (checked November 2026).
  *
  *   ratio      width : height of the photo
- *   print      printed size in inches (null when the document only takes an upload), and how many fit on the sheet
+ *   print      printed size in inches, and how many fit on the standard sheet (null if a document only took an upload)
  *   head       chin to top of head as a share of the photo's height
  *   topOf      what "top of head" means for this document: the hair, or the skull under it (the crown)
  *   eyes       eye line measured up from the bottom edge, where the document gives one;
@@ -55,7 +55,7 @@ export const DOCS = {
   'in-passport': {
     label: 'India: passport',
     ratio: [7, 9],
-    print: null,
+    print: { inches: [35 * MM, 45 * MM], label: '3.5 × 4.5 cm', count: 3 },
     head: { min: 0.8, max: 0.85 },
     topOf: 'hair',
     crownGap: 0.05,
@@ -64,8 +64,8 @@ export const DOCS = {
     glasses: 'No glasses',
     recent: 'A recent photo that looks like you now',
     official: { name: 'Passport Seva', url: 'https://www.passportindia.gov.in/' },
-    help: 'For uploading with a Passport Seva application. Digital photo: 630 × 810 pixels, white background, face filling 80% to 85% of the photo.',
-    note: 'India’s guideline doesn’t say how the 80% to 85% is measured. The guides here measure from the top of your hair to your chin, the whole head it asks you to show.',
+    help: 'Digital photo for uploading with a Passport Seva application: 630 × 810 pixels, white background, face filling 80% to 85% of the photo. Printed photo for a paper form: 4.5 cm high by 3.5 cm wide.',
+    note: 'A Passport Seva Kendra takes your photo on the spot; printed photos are for paper forms handed in elsewhere, such as at a District Passport Cell. Applying at an Indian embassy or consulate abroad? Many ask for 2 × 2 inch photos instead, so check its page. India’s guideline doesn’t say how the 80% to 85% is measured; the guides here measure from the top of your hair to your chin.',
   },
   'uk-passport': {
     label: 'United Kingdom: passport (printed photos)',

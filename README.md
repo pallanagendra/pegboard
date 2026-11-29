@@ -1,6 +1,6 @@
 # Pegboard
 
-Small web tools that do one job well: 27 of them, live at https://tools.nexwavesolutions.net. Every tool runs in the browser — nothing typed or opened on the site is uploaded.
+Small web tools that do one job well: 29 of them, live at https://pegboard.page. Every tool runs in the browser — nothing typed or opened on the site is uploaded.
 
 | Tool (most searched first) | Category | Path |
 |---|---|---|
@@ -19,13 +19,13 @@ Small web tools that do one job well: 27 of them, live at https://tools.nexwaves
 | Barcode generator | Generators | `/tools/barcode-generator/` |
 | Password generator | Generators | `/tools/password-generator/` |
 | Color picker | Web & developer | `/tools/color-picker/` |
-| Background remover *(draft)* | Images and PDF | `/tools/background-remover/` |
+| Background remover | Images and PDF | `/tools/background-remover/` |
 | HEIC to JPG | Images and PDF | `/tools/heic-to-jpg/` |
 | JSON formatter | Web & developer | `/tools/json-formatter/` |
 | Merge PDF | Images and PDF | `/tools/merge-pdf/` |
 | Image resizer | Images and PDF | `/tools/image-resizer/` |
 | Days between dates | Calculators | `/tools/days-between-dates/` |
-| Audio to text *(draft)* | Text | `/tools/audio-to-text/` |
+| Audio to text | Text | `/tools/audio-to-text/` |
 | Image compressor | Images and PDF | `/tools/image-compressor/` |
 | Base64 encoder and decoder | Web & developer | `/tools/base64-encoder-decoder/` |
 | Image converter | Images and PDF | `/tools/image-converter/` |

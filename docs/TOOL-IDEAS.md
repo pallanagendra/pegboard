@@ -6,7 +6,7 @@ Effort: **S** = an evening, **M** = a weekend.
 
 ## Build status (November 2026)
 
-27 tools on tools.nexwavesolutions.net. Since release 0.3.0 the home page lists them by US monthly searches (most searched first), and the categories are ordered by their combined demand: Everyday, Calculators, Generators, Text, Images and PDF, Web & developer. To place a new tool, set `order` in its `meta.json` between its neighbours by demand (the numbers go up in tens).
+29 tools on pegboard.page, the main address since November 2026 (tools.nexwavesolutions.net still serves the same site). Since release 0.3.0 the home page lists them by US monthly searches (most searched first), and the categories are ordered by their combined demand: Everyday, Calculators, Generators, Text, Images and PDF, Web & developer. To place a new tool, set `order` in its `meta.json` between its neighbours by demand (the numbers go up in tens).
 
 | Release | Tools |
 |---|---|
@@ -14,7 +14,7 @@ Effort: **S** = an evening, **M** = a weekend.
 | 0.2.0 | Image resizer, compressor and converter; percentage, loan, age and time calculators, days between dates; flip a coin, random numbers, dice, stopwatch and timer, spin the wheel, typing test; password generator, case converter, JSON formatter, Base64, color picker |
 | 0.3.0 | HEIC to JPG (and HEIC support in every image tool), Merge PDF (photos become pages too) |
 | 0.4.0 | Passport photo maker (US, India, UK, Australia, Schengen visa); an all-tools menu on every page with search and recently used tools |
-| next (drafts) | Background remover, audio and video to text (both run AI on the visitor's device) |
+| 0.5.0 | Background remover, audio and video to text (both run AI on the visitor's device) |
 
 Still to build: margin calculator, salary to hourly, meta description checker. Natural next steps from 0.3.0: JPG to PDF and split PDF as their own pages, reusing the Merge PDF code.
 
@@ -22,7 +22,7 @@ Still to build: margin calculator, salary to hourly, meta description checker. N
 
 AI that runs in the visitor's browser keeps the "nothing is uploaded" promise and costs nothing to host. The runtime and models are served from this site (`src/assets/js/ai-runtime.js`, `src/assets/models/`), so the strict Content-Security-Policy stays as it is.
 
-Built as drafts:
+Live since 0.5.0:
 
 - **Background remover** — IS-Net (45 MB). WebGPU in recent Chrome and Edge, WebAssembly elsewhere (roughly 5 to 20 seconds a photo on the processor).
 - **Audio and video to text** — Whisper tiny (40 MB) or base (75 MB), 99 languages, TXT, SRT and VTT. Runs on the processor.

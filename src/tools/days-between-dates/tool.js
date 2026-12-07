@@ -1,6 +1,7 @@
 import { between, shiftDate } from './logic.js';
 import { todayISO, formatDate, formatYMD, plural } from '../../assets/js/date-core.js';
 import { readForm, persistForm } from '../../assets/js/ui.js';
+import { track } from '../../assets/js/usage.js';
 
 const form = document.querySelector('[data-form]');
 const stats = form.querySelector('[data-stats]');
@@ -25,6 +26,7 @@ function show(key, text, formula, error = false) {
 }
 
 function render() {
+  track('use');
   const o = readForm(form);
 
   const r = between(o.start, o.end, o.includeEnd);

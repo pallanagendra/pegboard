@@ -1,5 +1,6 @@
 import { encodeText, parseBase64, bytesToText, bytesToBase64, sniff, encodedLength } from './logic.js';
 import { readForm, persistForm, copyText, downloadBlob } from '../../assets/js/ui.js';
+import { track } from '../../assets/js/usage.js';
 
 const form = document.querySelector('[data-form]');
 const $ = (sel) => form.querySelector(sel);
@@ -31,6 +32,7 @@ function clearBinary() {
 function render() {
   draw();
   $('[data-copy]').disabled = !out.value;
+  if (out.value) track('use', readForm(form).mode);
   $('[data-swap]').disabled = !out.value;
 }
 
@@ -123,6 +125,7 @@ $('[data-file]').addEventListener('change', async (e) => {
   file = { name: f.name, type, size: f.size, b64: bytesToBase64(bytes) };
   fileInfo.textContent = `${f.name}: ${size(f.size)}, which becomes ${size(encodedLength(f.size))} of Base64.${f.size > 100 * 1024 ? ' For files this size, a normal link usually loads faster than embedding.' : ''}`;
   renderFile();
+  track('use', 'file');
 });
 fileCopy.addEventListener('click', () => {
   if (fileOut.value) copyText(fileOut.value, 'Copied');

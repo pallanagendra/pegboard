@@ -203,6 +203,7 @@ function baseVars(outFile, tools) {
     buildShaShort: esc(buildSha.slice(0, 7)),
     buildTime: esc(buildTime),
     envBanner: envBanner(),
+    siteEnv: env,
     robotsMeta: isProd ? '' : '<meta name="robots" content="noindex, nofollow">',
     footerToolLists: footerToolLists(tools, root),
     toolMenu: toolMenu(tools, root),
@@ -388,6 +389,28 @@ ${toolBody}
     if (name === 'about') pages.push({ target: 'about/', priority: '0.3' });
   }
 
+  // ---- private usage page: never indexed, not linked or in the sitemap; the numbers need the stats key
+  {
+    const outFile = 'stats/index.html';
+    const vars = { ...baseVars(outFile, tools), canonicalTag: '', ogUrl: '' };
+    vars.robotsMeta = '<meta name="robots" content="noindex, nofollow">';
+    const toolsJson = JSON.stringify(tools.map((t) => ({ slug: t.slug, name: t.name }))).replace(/</g, '\\u003c');
+    const body = render(await readText(path.join(SRC, 'pages/stats.html')), { ...vars, toolsJson }, 'src/pages/stats.html');
+    const html = render(
+      layout,
+      {
+        ...vars,
+        pageTitle: esc(`Usage | ${config.name}`),
+        description: esc(`Private usage counts and error reports for ${config.name}.`),
+        content: body,
+        bodyClass: 'page-stats',
+        scripts: `  <script type="module" src="${vars.root}assets/js/stats.js"></script>`,
+      },
+      'src/layout.html',
+    );
+    await writeOut(outFile, html);
+  }
+
   // ---- robots.txt, sitemap.xml, _headers
   const today = buildTime.slice(0, 10);
   if (isProd) {
@@ -438,7 +461,7 @@ ${toolBody}
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
 ${isProd ? '' : '  X-Robots-Tag: noindex, nofollow\n'}
-/assets/vendor/*
+${isProd ? '/stats/*\n  X-Robots-Tag: noindex, nofollow\n\n' : ''}/assets/vendor/*
   Cache-Control: public, max-age=31536000, immutable
   Cross-Origin-Embedder-Policy: require-corp
 
@@ -452,6 +475,8 @@ ${isProd ? '' : '  X-Robots-Tag: noindex, nofollow\n'}
   Cross-Origin-Embedder-Policy: require-corp
 ${isolated ? `\n${isolated}` : ''}`,
   );
+
+  await writeOut('_routes.json', `${JSON.stringify({ version: 1, include: ['/api/*'], exclude: [] }, null, 2)}\n`);
 
   await writeOut(
     'build-info.json',

@@ -1,6 +1,7 @@
 import { amortize, byYear, toCSV } from './logic.js';
 import { parseNumber, formatMoney } from '../../assets/js/number-core.js';
 import { readForm, persistForm, downloadBlob } from '../../assets/js/ui.js';
+import { track } from '../../assets/js/usage.js';
 
 const form = document.querySelector('[data-form]');
 const heroBox = document.querySelector('[data-hero]');
@@ -33,6 +34,7 @@ const duration = (months) => {
 let current = null;
 
 function render() {
+  track('use');
   const o = readForm(form);
   const money = (n) => formatMoney(n, o.currency);
   const [sy, sm] = String(o.start || '').split('-').map(Number);

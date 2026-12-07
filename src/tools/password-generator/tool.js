@@ -1,5 +1,6 @@
 import { makePassword, makePassphrase, strength, crackTime } from './logic.js';
 import { readForm, persistForm, bindRangeOutputs } from '../../assets/js/ui.js';
+import { track } from '../../assets/js/usage.js';
 
 const form = document.querySelector('[data-form]');
 const out = document.querySelector('[data-out]');
@@ -49,6 +50,7 @@ async function generate() {
   } else {
     show(makePassword(o.length, o));
   }
+  track('use', o.mode === 'words' ? 'passphrase' : 'password');
 }
 
 form.addEventListener('input', generate);

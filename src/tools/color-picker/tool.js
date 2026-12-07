@@ -1,5 +1,6 @@
 import { parseColor, formats, toHex, contrast, wcag, formatRatio, readableOn, tintsAndShades, nearestPassing } from './logic.js';
 import { readForm, persistForm, copyText, bindColorPairs } from '../../assets/js/ui.js';
+import { track } from '../../assets/js/usage.js';
 
 const form = document.querySelector('[data-form]');
 const $ = (sel) => form.querySelector(sel);
@@ -68,6 +69,7 @@ function setColor(text, { fromBox = false } = {}) {
     return;
   }
   color = c;
+  track('use');
   valueBox.removeAttribute('aria-invalid');
   parseNote.innerHTML = DEFAULT_NOTE;
   if (!fromBox) {
@@ -86,6 +88,7 @@ function setHTML(el, html) {
 }
 
 function renderContrast() {
+  track('use', 'contrast');
   const o = readForm(form);
   const fg = parseColor(o.fg);
   const bg = parseColor(o.bg);
@@ -159,6 +162,7 @@ if ('EyeDropper' in window) {
     try {
       const r = await new window.EyeDropper().open();
       setColor(r.sRGBHex);
+      track('use', 'eyedropper');
     } catch { /* cancelled */ }
   });
 }
@@ -189,6 +193,7 @@ canvas.addEventListener('click', (e) => {
   const y = Math.floor(((e.clientY - rect.top) / rect.height) * canvas.height);
   const [r, g, b] = ctx.getImageData(Math.min(canvas.width - 1, x), Math.min(canvas.height - 1, y), 1, 1).data;
   setColor(toHex({ r, g, b }));
+  track('use', 'image');
 });
 
 setColor(valueBox.value, { fromBox: true });

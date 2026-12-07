@@ -254,11 +254,11 @@ The site reports which tools get used, and any errors, to its own `/api/usage` e
 
 The pipeline's API token only has `Cloudflare Pages · Edit`, so this is done once by hand in the Cloudflare dashboard (about 5 minutes).
 
-**10.1 Create the database.** **Storage & databases** → **D1 SQL database** → **Create** → name `pegboard-usage` → **Create**. Leave it empty: the tables are created on first use.
+**10.1 Create the database.** **Storage & databases** → **D1 SQLite Database** → **Create Database** → name `pegboard-usage` → **Create**. Leave it empty: the tables are created on first use.
 
-**10.2 Connect it to the site.** **Workers & Pages** → `pegboard` → **Settings**. At the top, choose the **Production** environment, then **Bindings** → **Add** → **D1 database** → Variable name `USAGE_DB`, D1 database `pegboard-usage` → **Save**. Switch to the **Preview** environment and add the same binding, so dev and staging are counted too (each environment's numbers are kept apart).
+**10.2 Connect it to the site.** **Workers & Pages** → `pegboard` → **Settings** (this opens the Production settings, address ending `/settings/production`) → **Bindings** → **+ Add** → **D1 database** → Variable name `USAGE_DB`, D1 database `pegboard-usage` → **Save**. Then change the end of the address to `/settings/preview` and add the same binding, so dev and staging are counted too (each environment's numbers are kept apart in the database).
 
-**10.3 Set the stats key.** Still in **Settings**, environment **Production** → **Variables and Secrets** → **Add** → Type **Secret** (or tick **Encrypt**), name `STATS_KEY`, value a long random passphrase you'll keep in your password manager → **Save**. Add it to **Preview** too if you want to open `/stats/` on the dev and staging sites.
+**10.3 Set the stats key.** In the Production settings → **Variables and secrets** → **+ Add** → Type **Secret**, name `STATS_KEY`, value a long random passphrase you'll keep in your password manager → **Save**. Add it in `/settings/preview` too if you want to open `/stats/` on the dev and staging sites.
 
 **10.4 Redeploy.** Bindings and secrets take effect from the next deployment: **Actions → Redeploy → Run workflow** for `production` (and `dev`), or simply merge the next change.
 

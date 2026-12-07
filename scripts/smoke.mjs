@@ -15,7 +15,7 @@ if (!base) {
 
 const waitSeconds = Number(process.env.SMOKE_WAIT_SECONDS || 600);
 const info = JSON.parse(await readFile(new URL('../dist/build-info.json', import.meta.url), 'utf8'));
-const paths = ['/', '/about/', ...info.tools.map((t) => `/tools/${t}/`)];
+const paths = ['/', '/about/', '/stats/', ...info.tools.map((t) => `/tools/${t}/`)];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const short = (sha) => (sha ? String(sha).slice(0, 7) : 'unknown');
 
@@ -94,6 +94,25 @@ if (missing.res?.status !== 404) {
   failed++;
 } else {
   console.log('✔ unknown pages return 404');
+}
+
+// ---- 4. the usage functions are deployed (they answer without a key, without storing anything)
+{
+  const stats = await fetchOnce(`${base}/api/stats`);
+  const body = stats.res ? await stats.res.json().catch(() => null) : null;
+  if (![401, 503].includes(stats.res?.status) || !body?.error) {
+    console.error(`✖ /api/stats returned ${stats.error || stats.res?.status}, expected 401 or 503 from the function`);
+    failed++;
+  } else {
+    console.log(`✔ /api/stats is running${body.error === 'wrong-key' ? '' : ` (${body.error}: see docs/SETUP-GUIDE.md step 10)`}`);
+  }
+  const usage = await fetchOnce(`${base}/api/usage`);
+  if (usage.res?.status !== 405) {
+    console.error(`✖ /api/usage returned ${usage.error || usage.res?.status}, expected 405 for a GET`);
+    failed++;
+  } else {
+    console.log('✔ /api/usage is running');
+  }
 }
 
 if (failed) fail(`${failed} check(s) failed.`);

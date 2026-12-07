@@ -1,5 +1,6 @@
 import { FORMATS, validate } from './logic.js';
 import { readForm, bindRangeOutputs, bindColorPairs, persistForm, downloadSvg, downloadSvgAsPng, copyText, fileSlug, debounce } from '../../assets/js/ui.js';
+import { track } from '../../assets/js/usage.js';
 
 const form = document.querySelector('[data-form]');
 const select = form.querySelector('[data-format]');
@@ -70,6 +71,7 @@ function render() {
 
   showError('');
   setReady(true);
+  track('use', o.format);
   const w = svg.getAttribute('width');
   const h = svg.getAttribute('height');
   if (w && h) {

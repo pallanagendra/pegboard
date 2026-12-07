@@ -1,4 +1,5 @@
 // Shared helpers for every tool. Pure functions and small DOM utilities — importing this has no side effects.
+import { track, trackDownload } from './usage.js';
 
 let toastTimer;
 
@@ -30,6 +31,7 @@ export async function copyText(text, label = 'Copied') {
       ta.remove();
     }
     toast(label);
+    track('copy');
     return true;
   } catch {
     toast('Copy failed — select the text and copy it manually.', { error: true });
@@ -39,6 +41,7 @@ export async function copyText(text, label = 'Copied') {
 
 /** Save a Blob as a file. */
 export function downloadBlob(blob, filename) {
+  trackDownload(filename);
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;

@@ -1,6 +1,7 @@
 import { percentOf, whatPercent, percentChange, changeBy, wholeFromPart } from './logic.js';
 import { parseNumber } from '../../assets/js/number-core.js';
 import { readForm, persistForm } from '../../assets/js/ui.js';
+import { track } from '../../assets/js/usage.js';
 
 const form = document.querySelector('[data-form]');
 persistForm(form, 'percentage');
@@ -19,6 +20,7 @@ function show(n, result) {
 }
 
 function render() {
+  track('use');
   const o = readForm(form);
   const n = (k) => parseNumber(o[k]);
   show(1, percentOf(n('p1'), n('x1')));

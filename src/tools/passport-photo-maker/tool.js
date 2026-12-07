@@ -5,6 +5,7 @@ import {
   DOCS, docFor, aspect, guides, cropRect, initialView, panBy, zoomAt, maxZoom, outputSize, printDpi, sheetLayout, fourUpLayout, setJpegDpi, sizeCheck, backgroundCheck, fileName,
   TOUCHUPS, NO_TOUCHUPS, cleanTouchups, isUntouched, describeTouchups, applyTouchups, disclaimerHtml,
 } from './logic.js';
+import { track, reportError } from '../../assets/js/usage.js';
 
 const root = document.querySelector('[data-tool]');
 const $ = (sel) => root.querySelector(sel);
@@ -70,6 +71,7 @@ async function open(file) {
     fitCanvas();
     changed();
   } catch (err) {
+    reportError(err);
     toast(err.message || 'This photo couldn’t be opened.', { error: true });
   } finally {
     setBusy(false);
@@ -416,6 +418,7 @@ const prepare = debounce(async () => {
   } catch (err) {
     if (gen !== preparing) return;
     note.textContent = '';
+    reportError(err);
     toast(err.message || 'The photo couldn’t be created.', { error: true });
   }
 }, 200);
@@ -449,6 +452,7 @@ function showChecks({ width, height, enlarged, cropWidth, background, size, byte
 photoBtn.addEventListener('click', () => {
   if (!output) return;
   downloadBlob(output.blob, fileName(readForm(form).doc, 'photo', output.ext, output.width, output.height));
+  track('use', readForm(form).doc);
 });
 
 /** Wrap text to fit `width` pixels in the canvas's current font. */
@@ -522,7 +526,9 @@ async function downloadSheet(kind, btn) {
     photo.width = photo.height = 0;
     c.width = c.height = 0;
     downloadBlob(blob, fileName(readForm(form).doc, kind, 'jpg'));
+    track('use', readForm(form).doc);
   } catch (err) {
+    reportError(err);
     toast(err.message || 'The print sheet couldn’t be created.', { error: true });
   } finally {
     btn.disabled = false;

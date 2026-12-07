@@ -1,0 +1,86 @@
+    <div class="page-head">
+      <div class="wrap">
+        <div class="page-head__row">
+          <div>
+            <h1 class="page-head__title">Usage</h1>
+            <p class="page-head__lede">Which tools get used, and what went wrong. For the site owner: it needs the stats key.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="wrap usage" data-usage>
+      <form class="panel usage__key" data-key-form hidden>
+        <div class="field">
+          <label for="usage-key">Stats key</label>
+          <input class="input" id="usage-key" name="key" type="password" autocomplete="current-password" spellcheck="false" required>
+          <p class="field__help">The STATS_KEY secret on the Cloudflare Pages project. It's kept in this browser only.</p>
+        </div>
+        <p class="message message--error mt-0" data-key-error hidden></p>
+        <div><button class="button button--primary" type="submit">Show usage</button></div>
+      </form>
+
+      <div class="usage__body" data-body hidden>
+        <div class="usage__filters">
+          <div class="chips" role="group" aria-label="Period" data-range>
+            <button type="button" class="chip" data-days="7" aria-pressed="false">7 days</button>
+            <button type="button" class="chip" data-days="30" aria-pressed="true">30 days</button>
+            <button type="button" class="chip" data-days="90" aria-pressed="false">90 days</button>
+          </div>
+          <label class="visually-hidden" for="usage-env">Environment</label>
+          <select class="select usage__env" id="usage-env" data-env-select>
+            <option value="production">Live site</option>
+            <option value="staging">Staging</option>
+            <option value="dev">Development</option>
+          </select>
+          <button type="button" class="button button--quiet button--small" data-refresh>Refresh</button>
+          <span class="usage__updated" data-updated aria-live="polite"></span>
+          <button type="button" class="link-button usage__forget" data-forget>Forget key</button>
+        </div>
+        <p class="message message--error" data-load-error hidden></p>
+
+        <div class="usage__content" data-content>
+          <div class="stats usage__tiles" data-tiles></div>
+
+          <section class="panel" aria-labelledby="usage-daily-title">
+            <div class="panel__head">
+              <h2 class="panel__title" id="usage-daily-title">Visits where a tool was used, per day</h2>
+              <span class="panel__hint" data-daily-note></span>
+            </div>
+            <div class="usage-chart" data-daily></div>
+            <details class="usage__table-view">
+              <summary>Show as a table</summary>
+              <div class="table-wrap"><table class="data-table" data-daily-table></table></div>
+            </details>
+          </section>
+
+          <section class="panel" aria-labelledby="usage-tools-title">
+            <div class="panel__head">
+              <h2 class="panel__title" id="usage-tools-title">Tools</h2>
+              <span class="panel__hint">Each count is visits where it happened at least once</span>
+            </div>
+            <div class="table-wrap usage__tools-wrap"><table class="data-table usage-tools" data-tools></table></div>
+          </section>
+
+          <div class="usage__pair">
+            <section class="panel" aria-labelledby="usage-devices-title">
+              <h2 class="panel__title" id="usage-devices-title">Phones and computers</h2>
+              <div class="stats stats--wide" data-devices></div>
+            </section>
+            <section class="panel" aria-labelledby="usage-countries-title">
+              <h2 class="panel__title" id="usage-countries-title">Countries</h2>
+              <ol class="usage-bars" data-countries></ol>
+            </section>
+          </div>
+
+          <section class="panel" aria-labelledby="usage-errors-title">
+            <div class="panel__head">
+              <h2 class="panel__title" id="usage-errors-title">Errors</h2>
+              <span class="panel__hint">Seen in this period, newest first. Counts are since each error first appeared in that version.</span>
+            </div>
+            <div data-errors></div>
+          </section>
+        </div>
+      </div>
+      <div class="usage-tip" data-tip hidden></div>
+      <script type="application/json" id="usage-tools">{{toolsJson}}</script>
+    </div>

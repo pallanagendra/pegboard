@@ -1,6 +1,7 @@
 import { generate, describe, formatValue } from './logic.js';
 import { randomInt, prefersLessMotion } from '../../assets/js/random-core.js';
 import { readForm, persistForm, copyText } from '../../assets/js/ui.js';
+import { track } from '../../assets/js/usage.js';
 
 const form = document.querySelector('[data-form]');
 const draw = document.querySelector('[data-draw]');
@@ -77,6 +78,7 @@ function showResult(o, r) {
 function run() {
   const o = readForm(form);
   showResult(o, generate(o));
+  track('use');
 }
 
 form.addEventListener('submit', (e) => {

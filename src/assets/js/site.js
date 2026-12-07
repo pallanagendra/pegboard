@@ -1,6 +1,9 @@
-// Page chrome shared by every page: theme toggle, copy buttons and the all-tools menu.
+// Page chrome shared by every page: theme toggle, copy buttons, the all-tools menu and usage counts.
 import { copyText } from './ui.js';
+import { startUsage } from './usage.js';
 import { pushRecent, parseRecent, matches } from './nav-core.js';
+
+startUsage();
 
 const root = document.documentElement;
 const media = window.matchMedia('(prefers-color-scheme: dark)');

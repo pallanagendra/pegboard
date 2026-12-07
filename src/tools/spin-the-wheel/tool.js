@@ -1,6 +1,7 @@
 import { parseEntries, planSpin, removeEntry, slicePath, sliceColors, MAX_ENTRIES } from './logic.js';
 import { shuffle, prefersLessMotion } from '../../assets/js/random-core.js';
 import { readForm, persistForm } from '../../assets/js/ui.js';
+import { track } from '../../assets/js/usage.js';
 
 const form = document.querySelector('[data-form]');
 const disc = form.querySelector('[data-disc]');
@@ -75,6 +76,7 @@ function spin() {
   applyPendingRemoval();
   const entries = drawWheel();
   if (!entries.length) return;
+  track('use');
   const plan = planSpin(rotation, entries.length);
   spinning = true;
   form.classList.add('is-spinning');

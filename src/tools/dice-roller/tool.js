@@ -1,6 +1,7 @@
 import { rollDice, notation, breakdown, range, PIPS, SIDES, MAX_DICE } from './logic.js';
 import { randomInt, prefersLessMotion } from '../../assets/js/random-core.js';
 import { readForm, persistForm } from '../../assets/js/ui.js';
+import { track } from '../../assets/js/usage.js';
 
 const form = document.querySelector('[data-form]');
 const tray = form.querySelector('[data-tray]');
@@ -95,6 +96,7 @@ function finish(r) {
 function roll() {
   if (rolling) return;
   const r = rollDice(settings());
+  if (!r.error) track('use');
   if (r.error) {
     totalEl.textContent = '—';
     breakdownEl.textContent = r.error;

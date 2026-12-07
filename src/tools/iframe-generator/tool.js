@@ -1,5 +1,6 @@
 import { RATIOS, PERMISSIONS, SANDBOX, buildIframe } from './logic.js';
 import { readForm, persistForm, debounce } from '../../assets/js/ui.js';
+import { track } from '../../assets/js/usage.js';
 
 const form = document.querySelector('[data-form]');
 const code = document.querySelector('[data-code]');
@@ -47,6 +48,7 @@ function render() {
   errorBox.hidden = true;
   copyBtn.disabled = false;
   code.textContent = result.html;
+  track('use');
   notesBox.textContent = result.notes.join(' ');
   notesBox.hidden = result.notes.length === 0;
   if (auto.checked) updatePreview(result.html);

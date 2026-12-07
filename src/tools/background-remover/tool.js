@@ -2,6 +2,7 @@ import { decode, render, encode, canEncode } from '../../assets/js/image-engine.
 import { isImage, formatBytes, OUTPUT_TYPES } from '../../assets/js/image-core.js';
 import { readForm, persistForm, bindColorPairs, downloadBlob, toast } from '../../assets/js/ui.js';
 import { MODEL_MB, edgeCurve, subjectBox, cropBox, outputSize, fitInside, backgroundFill, resultName, coverage } from './logic.js';
+import { track, reportError } from '../../assets/js/usage.js';
 
 const root = document.querySelector('[data-tool]');
 const $ = (sel) => root.querySelector(sel);
@@ -57,6 +58,7 @@ function getWorker() {
   };
   worker.onerror = (e) => {
     e.preventDefault?.();
+    reportError({ message: e.message || 'The AI worker didn’t start.' }, { kind: 'worker' });
     for (const job of jobs.values()) job.reject(new Error('The AI model couldn’t start in this browser. Try an up-to-date Chrome, Edge, Firefox or Safari.'));
     jobs.clear();
     worker?.terminate();
@@ -146,8 +148,10 @@ async function open(file) {
     compareBtn.setAttribute('aria-pressed', 'false');
     compareBtn.textContent = 'Show original';
     update();
+    track('use', engine?.gpu ? 'webgpu' : 'wasm');
   } catch (err) {
     if (gen !== opening) return;
+    reportError(err);
     progress.hidden = true;
     if (!decoded || !mask) empty.hidden = false;
     else result.hidden = false;
@@ -271,6 +275,7 @@ downloadBtn.addEventListener('click', async () => {
     downloadBlob(blob, resultName(fileName, OUTPUT_TYPES[o.type].ext));
     toast(`Saved ${formatBytes(blob.size)}`);
   } catch (err) {
+    reportError(err);
     toast(err.message || 'The image couldn’t be saved.', { error: true });
   } finally {
     downloadBtn.disabled = false;

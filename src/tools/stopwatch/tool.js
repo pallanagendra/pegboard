@@ -4,6 +4,7 @@ import {
   timerReset, timerAdd, timerDone, formatTimer, describeDuration,
 } from './logic.js';
 import { copyText } from '../../assets/js/ui.js';
+import { track } from '../../assets/js/usage.js';
 
 const $ = (sel) => document.querySelector(sel);
 const baseTitle = document.title;
@@ -70,6 +71,7 @@ function renderSw() {
 
 function swToggleRun() {
   const now = Date.now();
+  if (!sw.running) track('use', 'stopwatch');
   sw = sw.running ? swStop(sw, now) : swStart(sw, now);
   save('tool:stopwatch', sw);
   renderSw();
@@ -152,6 +154,7 @@ function setFromParts() {
 
 function tmStart() {
   unlockAudio();
+  track('use', 'timer');
   if (finished()) tm = timerReset(tm);
   tm = timerStart(tm, Date.now());
   save('tool:timer', tm);

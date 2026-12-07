@@ -1,5 +1,6 @@
 import { flip, flipMany, tally } from './logic.js';
 import { prefersLessMotion } from '../../assets/js/random-core.js';
+import { track } from '../../assets/js/usage.js';
 
 const coin = document.querySelector('[data-coin]');
 const stage = coin.closest('.coin-stage');
@@ -54,6 +55,7 @@ function land(side) {
 function doFlip() {
   if (busy) return;
   const side = flip();
+  track('use', 'one');
   busy = true;
   manyNote.hidden = true;
   result.textContent = 'Flipping…';
@@ -82,6 +84,7 @@ document.querySelectorAll('[data-flip-many]').forEach((btn) => {
     if (busy) return;
     const n = Number(btn.dataset.flipMany);
     const batch = flipMany(n);
+    track('use', 'many');
     flips.push(...batch);
     if (flips.length > MAX_KEPT) flips = flips.slice(-MAX_KEPT);
     save();

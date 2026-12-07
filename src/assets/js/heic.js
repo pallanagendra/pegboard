@@ -1,5 +1,6 @@
 // HEIC/HEIF support for every image tool. Safari opens these photos itself; elsewhere the
 // decoder (about 1.5 MB) downloads the first time it's needed and runs in a background worker.
+import { reportError } from './usage.js';
 
 const HEIF_BRANDS = ['heic', 'heix', 'hevc', 'hevx', 'heim', 'heis', 'hevm', 'hevs', 'mif1', 'msf1'];
 
@@ -41,6 +42,7 @@ function getWorker() {
   };
   worker.onerror = (e) => {
     e.preventDefault?.();
+    reportError({ message: e.message || 'The HEIC worker didn’t start.' }, { kind: 'worker' });
     for (const job of pending.values()) job.reject(new Error('The HEIC decoder couldn’t start in this browser.'));
     pending.clear();
     worker?.terminate();

@@ -1,6 +1,7 @@
 import { computeAge } from './logic.js';
 import { todayISO, formatDate, formatYMD, plural } from '../../assets/js/date-core.js';
 import { readForm, persistForm } from '../../assets/js/ui.js';
+import { track } from '../../assets/js/usage.js';
 
 const form = document.querySelector('[data-form]');
 const heroBox = document.querySelector('[data-hero]');
@@ -15,6 +16,7 @@ const ordinal = (n) => `${n}${{ one: 'st', two: 'nd', few: 'rd', other: 'th' }[n
 const stat = (value, label, key = false) => `<div class="stat${key ? ' stat--key' : ''}"><span class="stat__value">${value}</span><span class="stat__label">${label}</span></div>`;
 
 function render() {
+  track('use');
   const o = readForm(form);
   const r = computeAge(o.birth, o.on || todayISO());
   if (r.error) {

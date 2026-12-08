@@ -1,5 +1,6 @@
 import { check, format, stats, highlight } from './logic.js';
 import { readForm, persistForm, copyText, downloadBlob, debounce } from '../../assets/js/ui.js';
+import { track } from '../../assets/js/usage.js';
 
 const form = document.querySelector('[data-form]');
 const input = form.json;
@@ -69,6 +70,7 @@ function render() {
   }
   input.removeAttribute('aria-invalid');
   output = format(r.value, { indent: mode === 'minify' ? 0 : o.indent, sortKeys: o.sortKeys });
+  track('use', mode === 'minify' ? 'minify' : 'format');
   const notes = r.notes.longNumbers.length
     ? ` <span class="json-warn">But ${r.notes.longNumbers.length === 1 ? `the number ${esc(r.notes.longNumbers[0].text.slice(0, 24))}` : `${r.notes.longNumbers.length} numbers`} ${r.notes.longNumbers.length === 1 ? 'is' : 'are'} too long to keep exactly; in the result ${r.notes.longNumbers.length === 1 ? 'it' : 'they'} may end in different digits. IDs like these are safer as strings.</span>`
     : '';

@@ -2,6 +2,7 @@ import { parsePages, describeSelection, pdfName, placeImage, move, sortByName } 
 import { decode, render, encode } from '../../assets/js/image-engine.js';
 import { planResize, formatBytes, isImage } from '../../assets/js/image-core.js';
 import { readForm, persistForm, toast, downloadBlob } from '../../assets/js/ui.js';
+import { track, reportError } from '../../assets/js/usage.js';
 
 const root = document.querySelector('[data-tool]');
 const $ = (sel) => root.querySelector(sel);
@@ -47,6 +48,7 @@ async function addPdf(file) {
     item.state = item.pages ? 'ready' : 'error';
     if (!item.pages) item.error = 'This PDF has no pages.';
   } catch (err) {
+    if (!/encrypt/i.test(err?.message || '')) reportError(err);
     item.state = 'error';
     item.error = /encrypt/i.test(err?.message || '')
       ? 'This PDF is password-protected. Open it, print it to a new PDF (or remove the password), then add that copy.'
@@ -73,6 +75,7 @@ async function addImage(file) {
     canvas.width = canvas.height = 0;
     item.state = 'ready';
   } catch (err) {
+    reportError(err);
     item.state = 'error';
     item.error = err?.message || 'This image couldn’t be opened.';
   } finally {
@@ -251,9 +254,11 @@ form.addEventListener('submit', async (e) => {
     const blob = new Blob([await out.save()], { type: 'application/pdf' });
     lastResult = { blob, name };
     downloadBlob(blob, name);
+    track('use', ready.some((i) => i.kind === 'image') ? 'with-images' : 'pdfs');
     setStatus(`Done: ${name}, ${out.getPageCount()} pages, ${formatBytes(blob.size)}. Check your downloads.`, 'ok');
     againBtn.hidden = false;
   } catch (err) {
+    reportError(err);
     setStatus(`The merge didn’t work: ${err?.message || 'unknown error'}. Try removing the last file you added.`, 'error');
   } finally {
     busy = false;

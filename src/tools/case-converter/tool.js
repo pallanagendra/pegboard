@@ -1,5 +1,6 @@
 import { CASES, convert } from './logic.js';
 import { readForm, persistForm } from '../../assets/js/ui.js';
+import { track } from '../../assets/js/usage.js';
 
 const form = document.querySelector('[data-form]');
 const out = form.querySelector('[data-out]');
@@ -15,6 +16,7 @@ persistForm(form, 'case');
 function render() {
   const o = readForm(form);
   out.value = convert(o.text, o.case);
+  if (o.text) track('use', o.case);
   const text = o.text || '';
   const words = (text.match(/[\p{L}\p{N}]+(?:['’][\p{L}]+)*/gu) || []).length;
   const lines = text ? text.split('\n').length : 0;

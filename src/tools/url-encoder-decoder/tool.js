@@ -1,5 +1,6 @@
 import { ENCODINGS, encode, decode, parseUrl } from './logic.js';
 import { readForm, persistForm } from '../../assets/js/ui.js';
+import { track } from '../../assets/js/usage.js';
 
 const form = document.querySelector('[data-form]');
 const input = form.querySelector('#u-in');
@@ -50,6 +51,7 @@ function render() {
     }
   }
   status.textContent = messages.join(' ');
+  if (o.input) track('use', o.mode);
   status.hidden = messages.length === 0;
 
   // Break down whichever side is a real URL — prefer the readable one.

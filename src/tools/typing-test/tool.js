@@ -1,5 +1,6 @@
 import { makeWords, countKeys, scoreTest, speedBand, DURATIONS } from './logic.js';
 import { readForm, persistForm } from '../../assets/js/ui.js';
+import { track } from '../../assets/js/usage.js';
 
 const form = document.querySelector('[data-form]');
 const box = document.querySelector('[data-words-box]');
@@ -132,6 +133,7 @@ function submitWord(typed) {
 function finish() {
   if (finished) return;
   finished = true;
+  track('use', `${duration}s`);
   clearInterval(ticker);
   input.disabled = true;
   box.classList.add('is-over');

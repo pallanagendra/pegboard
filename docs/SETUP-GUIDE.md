@@ -244,6 +244,27 @@ gh pr create --base develop --fill         # or open the PR on github.com
 | Smoke test says the live build doesn't match | Usually an old copy cached for a few seconds — re-run the job. If it persists, check `SITE_URL` points at this environment. |
 | "Waiting for review" and nothing happens | You're a required reviewer — open the run and click **Review deployments**. |
 | `npm run check` fails in CI | Run `npm run verify` locally — it prints the exact page and broken link. |
+| `/stats/` says no database is connected, or the key isn't set | Do steps 10.2–10.4 for that environment; bindings and secrets only apply from the next deployment. |
+
+---
+
+## 10. Turn on usage counts
+
+The site reports which tools get used, and any errors, to its own `/api/usage` endpoint, which adds them to daily totals in a free Cloudflare D1 database. You read them on a private page at `/stats/`. What's counted is described on the site's About page and in the README. Until you do the steps below, the site works normally and the reports are dropped.
+
+The pipeline's API token only has `Cloudflare Pages · Edit`, so this is done once by hand in the Cloudflare dashboard (about 5 minutes).
+
+**10.1 Create the database.** **Storage & databases** → **D1 SQLite Database** → **Create Database** → name `pegboard-usage` → **Create**. Leave it empty: the tables are created on first use.
+
+**10.2 Connect it to the site.** **Workers & Pages** → `pegboard` → **Settings** (this opens the Production settings, address ending `/settings/production`) → **Bindings** → **+ Add** → **D1 database** → Variable name `USAGE_DB`, D1 database `pegboard-usage` → **Save**. Then change the end of the address to `/settings/preview` and add the same binding, so dev and staging are counted too (each environment's numbers are kept apart in the database).
+
+**10.3 Set the stats key.** In the Production settings → **Variables and secrets** → **+ Add** → Type **Secret**, name `STATS_KEY`, value a long random passphrase you'll keep in your password manager → **Save**. Add it in `/settings/preview` too if you want to open `/stats/` on the dev and staging sites.
+
+**10.4 Redeploy.** Bindings and secrets take effect from the next deployment: **Actions → Redeploy → Run workflow** for `production` (and `dev`), or simply merge the next change.
+
+**10.5 Look at the numbers.** Open `https://pegboard.page/stats/`, enter the key (it's remembered in that browser only), and pick 7, 30 or 90 days. Counts appear a few seconds after someone uses a tool. To see the raw rows, open the database's **Console** in D1, e.g. `SELECT * FROM usage_daily WHERE env = 'production' ORDER BY day DESC LIMIT 50;`
+
+**Free-plan limits.** 100,000 function requests a day (each page view makes at most a couple of reports) and, for D1, 100,000 rows written and 5 million rows read a day across your account, plus 5 GB stored. If a limit is reached, reports are dropped until midnight UTC; the site itself keeps working because only `/api/*` runs a function. Cloudflare emails you when a D1 limit is hit.
 
 ---
 

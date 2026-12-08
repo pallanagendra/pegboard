@@ -1,5 +1,6 @@
 import { buildPayload, contrastRatio, isDarkOnLight, modulesToPath, modulesToDots, inFinder } from './logic.js';
 import { readForm, bindRangeOutputs, bindColorPairs, persistForm, downloadSvg, svgToPngBlob, downloadBlob, copyText, fileSlug, debounce } from '../../assets/js/ui.js';
+import { track } from '../../assets/js/usage.js';
 
 const form = document.querySelector('[data-form]');
 const stage = document.querySelector('[data-stage]');
@@ -87,6 +88,7 @@ function render() {
   stage.replaceChildren(svg);
   setError('');
   current = { svg, payload: result.payload };
+  track('use', o.type);
   info.textContent = `${count} × ${count} modules`;
 
   // warn about combinations that commonly fail to scan

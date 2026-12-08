@@ -1,5 +1,6 @@
 import { sumDurations, formatDuration, formatClockDuration, decimalHours, parseClock, timeBetween, addToClock, formatClock } from './logic.js';
 import { readForm, persistForm } from '../../assets/js/ui.js';
+import { track } from '../../assets/js/usage.js';
 
 const form = document.querySelector('[data-form]');
 const rowsBox = form.querySelector('[data-rows]');
@@ -80,6 +81,7 @@ function show(key, text, formula, error = false) {
 const hoursText = (sec) => `${decimalHours(sec).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} hours in decimal`;
 
 function render() {
+  track('use');
   const o = readForm(form);
 
   const total = sumDurations(readRows());

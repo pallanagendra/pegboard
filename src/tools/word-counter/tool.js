@@ -1,5 +1,6 @@
 import { analyze, LIMITS } from './logic.js';
 import { persistForm } from '../../assets/js/ui.js';
+import { track } from '../../assets/js/usage.js';
 
 const form = document.querySelector('[data-form]');
 const textarea = form.querySelector('[data-text]');
@@ -30,6 +31,7 @@ function render() {
   cancelAnimationFrame(frame);
   frame = requestAnimationFrame(() => {
     const r = analyze(textarea.value, { hideCommon: hideCommon.checked });
+    if (r.words) track('use');
     statsEl.innerHTML = [
       stat(nf.format(r.words), 'Words', true),
       stat(nf.format(r.characters), 'Characters', true),

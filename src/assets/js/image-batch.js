@@ -5,6 +5,8 @@ import { isImage, detectType, formatBytes, sizeChange, uniqueNames } from './ima
 import { decode, sampleImage } from './image-engine.js';
 import { createZip } from './zip.js';
 import { downloadBlob, toast, debounce } from './ui.js';
+import { track, reportError } from './usage.js';
+import { extOf } from './usage-core.js';
 
 const MAX_FILES = 50;
 
@@ -148,6 +150,7 @@ export function createBatch(config) {
             }
           }
         } catch (err) {
+          reportError(err);
           item.status = 'broken';
           item.error = err.message;
           updateRow(item);
@@ -163,11 +166,13 @@ export function createBatch(config) {
         item.result = { ...out, size: out.blob.size, url: URL.createObjectURL(out.blob) };
         item.status = 'done';
         item.error = '';
+        track('use', extOf(out.name));
         updateRow(item);
         if (item.id === selected) showPreview();
         if (oldUrl) URL.revokeObjectURL(oldUrl); // only after the preview has moved to the new one
       } catch (err) {
         if (gen !== generation) return;
+        reportError(err);
         item.status = 'error';
         item.error = err.message || 'Something went wrong with this image.';
         updateRow(item);

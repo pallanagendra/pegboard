@@ -4,6 +4,7 @@ import {
   MODELS, DEFAULT_MODEL, LANGUAGES, SAMPLE_RATE, mixToMono, isSilent, cleanSegments, toText, toSrt, toVtt,
   transcriptName, isMediaFile, formatClock,
 } from './logic.js';
+import { track, reportError } from '../../assets/js/usage.js';
 
 const root = document.querySelector('[data-tool]');
 const $ = (sel) => root.querySelector(sel);
@@ -102,6 +103,7 @@ async function open(file) {
   } catch (err) {
     progress.hidden = true;
     if (!segments.length) empty.hidden = false;
+    if (!/silent|no sound/i.test(err?.message || '')) reportError(err);
     const msg = /decode|EncodingError|Unable/i.test(`${err.name} ${err.message}`)
       ? 'This browser can’t read the sound in this file. Try an MP3, M4A or WAV, or a recent Chrome or Edge.'
       : err.message || 'This file couldn’t be opened.';
@@ -125,6 +127,7 @@ function start() {
   setBusy(false);
   started = performance.now();
   const model = MODELS[o.model] ? o.model : DEFAULT_MODEL;
+  audio.model = model;
   showProgress(`Getting the AI model ready (${MODELS[model].mb} MB, downloaded once)…`, 0);
   keepAwake(true);
 
@@ -132,6 +135,7 @@ function start() {
   worker.onmessage = (e) => onMessage(e.data);
   worker.onerror = (e) => {
     e.preventDefault?.();
+    reportError({ message: e.message || 'The transcription worker didn’t start.' }, { kind: 'worker' });
     fail('The AI model couldn’t start in this browser. Try an up-to-date Chrome, Edge, Firefox or Safari.');
   };
   // send a copy, so the recording stays here for another run with other settings
@@ -166,6 +170,7 @@ function onMessage(msg) {
   }
   if (msg.type === 'done') {
     finish();
+    track('use', audio?.model);
     const speed = audio.duration / Math.max(0.1, msg.seconds);
     note.textContent = segments.length
       ? `Finished in ${remaining(msg.seconds)}, ${speed >= 1 ? `${speed.toFixed(1)}× faster than real time` : 'slower than real time'}. Nothing left this device.`
@@ -173,7 +178,10 @@ function onMessage(msg) {
     output.hidden = false;
     return;
   }
-  if (msg.type === 'error') fail(msg.error);
+  if (msg.type === 'error') {
+    reportError({ message: msg.error }, { kind: 'worker' });
+    fail(msg.error);
+  }
 }
 
 function remaining(seconds) {

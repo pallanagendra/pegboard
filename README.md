@@ -53,7 +53,7 @@ Plain HTML, CSS and JavaScript, assembled by one small build script — no frame
 ```
 site.config.mjs          site name, URLs per environment, categories
 src/layout.html          shared header and footer
-src/pages/               home, about, 404
+src/pages/               home, about, 404, stats (private usage page)
 src/tools/<slug>/
   meta.json              name, SEO title and description, FAQ, related tools, draft flag
   body.html              the tool's form and output
@@ -62,6 +62,8 @@ src/tools/<slug>/
   icon.svg
 src/assets/              css, shared js, fonts, vendored libraries
 src/assets/models/       on-device AI models, split into parts (made by scripts/models/prepare.py)
+functions/api/           Cloudflare Pages Functions: usage.js (counts in), stats.js (numbers out)
+server/usage-store.js    the usage database: tables, counting, reading
 scripts/build.mjs        builds dist/ for an environment (SITE_ENV=dev|staging|production)
 scripts/check.mjs        fails the build on missing titles, broken links, oversized pages
 scripts/smoke.mjs        after deploy: checks every live page serves this exact commit
@@ -78,6 +80,24 @@ What changes per environment:
 | Search engines | blocked (`noindex`, `robots.txt`, `X-Robots-Tag`) | allowed, `sitemap.xml` generated |
 | Draft tools (`"status": "draft"`) | shown with a badge | left out |
 | Canonical URLs | — | from `SITE_URL` |
+
+## Usage counts and errors
+
+Besides Cloudflare Web Analytics page views, each tool reports what people actually do with it, so you can see which tools are worth improving and which ones break.
+
+- **What's counted:** per tool and per day, the number of visits where the tool was opened, used, a result downloaded or copied, with a short fixed label such as the QR type (`wifi`), output format (`png`) or AI model. Opens also record phone or computer and country. Never anything typed or opened, file names, IP addresses or anything that ties visits together.
+- **Errors:** anything a tool catches (a HEIC that won't decode, an AI model that won't load) and anything uncaught in the site's own scripts. Messages are scrubbed in the browser and again on the server: quoted text, file names, web addresses, email addresses and long numbers are removed. Repeats of the same error in the same version and browser go on one row with a count.
+- **How:** `src/assets/js/usage.js` sends at most one small report per page view (batched, on a short timer or when the page is hidden) to `POST /api/usage`. The Pages Function checks it against `usage-core.js` rules and this deployment's tool list, then adds to daily totals in a Cloudflare D1 database. Only `/api/*` runs a function (`dist/_routes.json`); every other request stays a free static file.
+- **Off switches:** local builds, automated browsers and visitors with Global Privacy Control or Do Not Track send nothing. Use, download and copy only count after a real click, tap or key press.
+- **Viewing:** `/stats/` (not linked, not indexed) asks for the stats key, then shows the last 7, 30 or 90 days for production, staging or dev.
+
+In a tool, call `track('use', label)` from `src/assets/js/usage.js` where the tool has done its job, and `reportError(err)` in a `catch` that means something broke (not for bad input the person can fix). Downloads and copies through `ui.js` are counted for you.
+
+### One-time setup in Cloudflare
+
+Create a D1 database, bind it to the Pages project as `USAGE_DB`, add a `STATS_KEY` secret and redeploy: step by step in [docs/SETUP-GUIDE.md, step 10](docs/SETUP-GUIDE.md#10-turn-on-usage-counts). Until then the site works as before and reports are dropped.
+
+To try it locally with a real function and database: `npm run build`, then `npx wrangler pages dev dist --d1 USAGE_DB --binding STATS_KEY=test`.
 
 ## On-device AI
 

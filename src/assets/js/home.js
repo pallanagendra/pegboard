@@ -35,7 +35,7 @@ chips.forEach((chip) =>
   }),
 );
 
-// tool pages link back here with a category chosen: /?category=files#tools
+// a link can open the board with a category chosen: /?category=pdf#tools
 const wanted = new URLSearchParams(location.search).get('category');
 const wantedChip = chips.find((c) => c.dataset.filter === wanted);
 if (wantedChip) {

@@ -3,6 +3,7 @@
 //  - every page has a <title>, a meta description and exactly one <h1>
 //  - every local link, script, stylesheet and image points at a file that exists
 //  - no page is larger than it should be
+//  - structured data is valid JSON, and the picture for shared links exists
 import { readFile, readdir, stat } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
@@ -41,6 +42,16 @@ for (const page of pages) {
   if (h1s !== 1) problems.push(`${rel}: has ${h1s} <h1> elements (expected 1)`);
   if (/\{\{\w+\}\}/.test(html)) problems.push(`${rel}: contains an unreplaced {{placeholder}}`);
   if (size > MAX_PAGE_KB) problems.push(`${rel}: ${size.toFixed(0)} KB is over the ${MAX_PAGE_KB} KB page budget`);
+
+  for (const [, json] of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+    try {
+      if (!JSON.parse(json)['@type']) problems.push(`${rel}: structured data without a type`);
+    } catch {
+      problems.push(`${rel}: structured data isn't valid JSON`);
+    }
+  }
+  const shared = /<meta property="og:image" content="https?:\/\/[^/"]+\/([^"]+)">/.exec(html)?.[1];
+  if (shared && !existsSync(path.join(ROOT, shared))) problems.push(`${rel}: the picture for shared links is missing → ${shared}`);
 
   const refs = [...html.matchAll(/(?:href|src)="([^"]+)"/g)].map((m) => m[1]);
   for (const ref of refs) {

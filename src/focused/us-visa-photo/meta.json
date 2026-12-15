@@ -1,0 +1,56 @@
+{
+  "tool": "passport-photo-maker",
+  "name": "US visa and DV lottery photo",
+  "title": "US Visa and DV Lottery Photo: 600x600 JPG Under 240 KB",
+  "description": "Make the square 600 × 600 JPG under 240 KB that the DS-160 form and the DV lottery entry ask for. Done in your browser; nothing is uploaded.",
+  "summary": "Make the 600 × 600 pixel JPG under 240 KB that the DS-160 and the DV lottery ask for.",
+  "preset": {
+    "doc": "us-visa"
+  },
+  "facts": [
+    [
+      "Digital photo",
+      "Square JPG, 600 × 600 pixels, 240 KB or less"
+    ],
+    [
+      "Head height",
+      "50% to 69% of the photo"
+    ],
+    [
+      "Printed photo",
+      "2 × 2 inches (51 × 51 mm)"
+    ]
+  ],
+  "related": [
+    "passport-photo-maker",
+    "us-passport-photo",
+    "compress-image-to-100kb"
+  ],
+  "howTo": [
+    "Choose a photo taken in the last 6 months, in front of a plain white or off-white wall, without glasses.",
+    "Drag and zoom until your <strong>chin is on the lower line</strong> and the top of your head is in the shaded band.",
+    "Press <strong>Download photo</strong>. The file is already square, 600 × 600 pixels and under 240 KB."
+  ],
+  "faq": [
+    {
+      "q": "Does the same photo work for the DS-160 and the DV lottery?",
+      "a": "Yes, the digital rules are the same: a square color JPG, at least 600 × 600 pixels and no more than 240 KB."
+    },
+    {
+      "q": "Do I also need printed photos?",
+      "a": "For an immigrant visa, and if you’re selected in the DV lottery, bring two identical 2 × 2 inch prints to the interview. For other visas, some embassies ask for one printed photo, so check the embassy’s page."
+    },
+    {
+      "q": "Can I scan a printed photo?",
+      "a": "Yes, if it’s a 2 × 2 inch photo scanned at 300 pixels per inch. Photos scanned from a driver’s license or another document aren’t accepted."
+    },
+    {
+      "q": "Can I remove the background or touch up my face?",
+      "a": "No. The photo must not be digitally changed to alter how you look. This tool only crops and resizes, so leave its touch-ups off."
+    },
+    {
+      "q": "Is this a government website?",
+      "a": "No. Pegboard is an independent free site, isn’t affiliated with the U.S. Department of State and doesn’t submit anything for you. Entering the DV lottery happens only on the official government site."
+    }
+  ]
+}

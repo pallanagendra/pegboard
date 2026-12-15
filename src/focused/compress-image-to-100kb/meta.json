@@ -1,0 +1,60 @@
+{
+  "tool": "image-compressor",
+  "name": "Compress image to 100 KB",
+  "title": "Compress Image to 100 KB (or 50, 20, 200 KB), No Upload",
+  "description": "Get a photo under 100 KB for an online form, or type any other limit such as 50 or 20 KB. Works in your browser; the photo is never uploaded.",
+  "summary": "Get a photo under the size limit of an online form: 100 KB, or any number you type.",
+  "preset": {
+    "method": "target",
+    "targetKB": 100,
+    "format": "image/jpeg",
+    "limit": true,
+    "maxSide": 1600
+  },
+  "facts": [
+    [
+      "Opens",
+      "JPG, PNG, WebP, HEIC, GIF and AVIF"
+    ],
+    [
+      "Saves",
+      "JPG under the limit you type (WebP is an option)"
+    ],
+    [
+      "At once",
+      "Up to 50 pictures"
+    ]
+  ],
+  "related": [
+    "image-compressor",
+    "image-resizer",
+    "passport-photo-maker"
+  ],
+  "howTo": [
+    "Choose your photo, or drop it on the page. It’s already set to aim for 100 KB.",
+    "Need another limit? Type it in <strong>Largest file size</strong>, for example 50 or 20.",
+    "Check the preview. If it looks blocky, make <strong>Longest side</strong> smaller, then download it."
+  ],
+  "faq": [
+    {
+      "q": "The form still says my file is too big. Why?",
+      "a": "This tool counts 1 KB as 1,024 bytes, as Windows does. Some websites count 1,000. Type a slightly lower number, such as 95 instead of 100, and it will pass either way."
+    },
+    {
+      "q": "How do I get a photo under 20 KB?",
+      "a": "Type 20 and set <strong>Longest side</strong> to about 400 to 600 pixels. At that size a face or a signature is still clear. Keeping a large photo and forcing it to 20 KB turns it into blocks."
+    },
+    {
+      "q": "The form has a minimum size too. What then?",
+      "a": "Type a number between the two limits. For “20 KB to 50 KB”, type 45. If the result is under the minimum, raise <strong>Longest side</strong> or turn the limit on it off."
+    },
+    {
+      "q": "Does it work with PNG files?",
+      "a": "Yes, they’re saved as JPG, because a PNG can’t be squeezed to a chosen size. See-through areas become white; pick another color if you need one."
+    },
+    {
+      "q": "Is my photo uploaded?",
+      "a": "No. It’s compressed on your own device, and hidden details such as the GPS location are left out of the new file."
+    }
+  ]
+}

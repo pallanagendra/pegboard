@@ -15,7 +15,7 @@ if (!base) {
 
 const waitSeconds = Number(process.env.SMOKE_WAIT_SECONDS || 600);
 const info = JSON.parse(await readFile(new URL('../dist/build-info.json', import.meta.url), 'utf8'));
-const paths = ['/', '/about/', '/stats/', ...info.tools.map((t) => `/tools/${t}/`)];
+const paths = [...(info.pages || ['/', '/about/', ...info.tools.map((t) => `/tools/${t}/`)]), '/stats/'];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const short = (sha) => (sha ? String(sha).slice(0, 7) : 'unknown');
 
@@ -113,6 +113,21 @@ if (missing.res?.status !== 404) {
   } else {
     console.log('✔ /api/usage is running');
   }
+}
+
+// ---- 5. production only: AI search crawlers aren't turned away
+// Cloudflare can block them by name (Security → Settings → Bot traffic → AI Crawler and Agent access policies),
+// and then ChatGPT, Claude and Perplexity can't read or cite the site. Only a warning: the site itself works.
+if (info.env === 'production') {
+  const crawlers = ['OAI-SearchBot/1.4', 'ChatGPT-User/1.0', 'Claude-SearchBot/1.0', 'Claude-User/1.0', 'PerplexityBot/1.0'];
+  const refused = [];
+  for (const name of crawlers) {
+    const res = await fetch(`${base}/`, { headers: { 'user-agent': `Mozilla/5.0 (compatible; ${name})` } }).catch(() => null);
+    if (!res?.ok) refused.push(`${name.split('/')[0]} (${res?.status ?? 'no answer'})`);
+    await res?.body?.cancel();
+  }
+  if (refused.length) console.log(`::warning::AI search crawlers may be blocked: ${refused.join(', ')}. Check Cloudflare → Security → Settings → Bot traffic → AI Crawler and Agent access policies.`);
+  else console.log('✔ AI search crawlers can read the site');
 }
 
 if (failed) fail(`${failed} check(s) failed.`);

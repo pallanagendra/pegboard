@@ -17,7 +17,15 @@ export function loadPdfJs() {
   return loading;
 }
 
-/** `code` is 'password' (it needs one), 'wrong-password' or 'damaged'. */
+// One background worker for the whole page. Left to itself, pdf.js starts one per PDF and downloads its
+// script again each time, so a second file would fail once the connection is gone.
+let worker = null;
+function sharedWorker(lib) {
+  if (!worker || worker.destroyed) worker = new lib.PDFWorker({ verbosity: 0 });
+  return worker;
+}
+
+/** `code` is 'password' (it needs one), 'wrong-password', 'damaged' or 'reader' (pdf.js itself didn't start). */
 export class PdfOpenError extends Error {
   constructor(code, message, cause) {
     super(message);
@@ -35,6 +43,7 @@ export async function openPdf(bytes, { password, fontNames = false } = {}) {
   const task = lib.getDocument({
     data: bytes.slice(), // pdf.js hands its copy to the worker, so keep the caller's
     password,
+    worker: sharedWorker(lib),
     cMapUrl: new URL('cmaps/', VENDOR).href,
     cMapPacked: true,
     standardFontDataUrl: new URL('standard_fonts/', VENDOR).href,
@@ -51,6 +60,11 @@ export async function openPdf(bytes, { password, fontNames = false } = {}) {
     if (err?.name === 'PasswordException') {
       if (err.code === lib.PasswordResponses.INCORRECT_PASSWORD) throw new PdfOpenError('wrong-password', 'That password didn’t open the file. Try again.', err);
       throw new PdfOpenError('password', 'This PDF needs a password to open.', err);
+    }
+    if (err?.name !== 'InvalidPDFException' && /worker|import|fetch/i.test(String(err?.message))) {
+      worker?.destroy(); // the reader is broken, not the file: start a fresh one next time
+      worker = null;
+      throw new PdfOpenError('reader', 'The PDF reader didn’t start. Check your connection and try again.', err);
     }
     throw new PdfOpenError('damaged', 'This file couldn’t be read as a PDF. It may be damaged or not really a PDF.', err);
   }

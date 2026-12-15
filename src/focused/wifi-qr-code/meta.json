@@ -1,0 +1,57 @@
+{
+  "tool": "qr-code-generator",
+  "name": "Wi-Fi QR code",
+  "title": "Wi-Fi QR Code Generator: Guests Scan to Join, Free",
+  "description": "Make a QR code that joins your Wi-Fi when someone scans it. Print it for guests. Free, never expires, and the password stays on your device.",
+  "summary": "Guests point their phone camera at the code and join, with no password to type.",
+  "preset": {
+    "type": "wifi",
+    "ecc": "Q"
+  },
+  "facts": [
+    [
+      "Security types",
+      "WPA, WPA2 and WPA3 with a password, WEP, or open networks"
+    ],
+    [
+      "Saves",
+      "SVG for print, PNG up to 2048 pixels"
+    ],
+    [
+      "Expires",
+      "Never. It works until you change the network name or password"
+    ]
+  ],
+  "related": [
+    "qr-code-generator",
+    "password-generator",
+    "barcode-generator"
+  ],
+  "howTo": [
+    "Type your network name exactly as it appears on your phone, capitals and spaces included.",
+    "Type the password. Keep <strong>WPA / WPA2 / WPA3</strong> unless your network is open.",
+    "Scan the code on the screen with your phone to test it, then download the SVG or PNG and print it."
+  ],
+  "faq": [
+    {
+      "q": "How do guests use it?",
+      "a": "They open the phone’s camera, point it at the code and tap the message offering to join. Current iPhones and most Android phones do this without an extra app."
+    },
+    {
+      "q": "Is my Wi-Fi password sent anywhere?",
+      "a": "No. The code is drawn on your own device. The form is remembered only in this browser tab, and is gone when you close it."
+    },
+    {
+      "q": "Can someone read the password from the code?",
+      "a": "Yes. A Wi-Fi code holds the password as plain text, so anyone who can scan it can see it. Put it where only guests will find it, and use your router’s guest network if it has one."
+    },
+    {
+      "q": "Does the code stop working after a while?",
+      "a": "No. It isn’t a link through a website, so there’s nothing to expire. Make a new one only when you change the network name or password."
+    },
+    {
+      "q": "Why won’t it join our office network?",
+      "a": "Networks that ask for a username as well as a password (WPA Enterprise) can’t be joined with the codes this page makes. Use the guest network instead."
+    }
+  ]
+}

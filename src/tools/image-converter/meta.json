@@ -4,10 +4,15 @@
   "h1": "Image converter: PNG, JPG and WebP",
   "description": "Convert PNG to JPG, JPG to PNG, WebP to JPG and SVG to PNG. Batch convert in your browser with quality control. Files never leave your device.",
   "summary": "PNG, JPG and WebP in any direction, plus SVG to PNG. Batch convert privately.",
-  "category": "files",
+  "category": "images",
   "order": 230,
   "keywords": ["convert", "converter", "png to jpg", "jpg to png", "jpeg to png", "webp to jpg", "webp to png", "png to webp", "jpg to webp", "svg to png", "gif to png", "avif to jpg", "format"],
   "related": ["heic-to-jpg", "image-compressor", "image-resizer", "pdf-to-image"],
+  "facts": [
+    ["Opens", "PNG, JPG, WebP, HEIC, GIF, AVIF, BMP and SVG"],
+    ["Saves", "JPG, PNG or WebP"],
+    ["At once", "Up to 50 pictures"]
+  ],
   "howTo": [
     "Choose your images, drop them on the page, or paste one with Ctrl+V.",
     "Pick the format to convert to: <strong>JPG</strong> for photos, <strong>PNG</strong> for graphics and screenshots, or <strong>WebP</strong> for the smallest files on websites.",

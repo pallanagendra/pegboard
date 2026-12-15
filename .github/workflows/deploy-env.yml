@@ -35,6 +35,10 @@ jobs:
       url: ${{ steps.address.outputs.url }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          # the whole history (without old file contents): the build dates each page by its last commit
+          fetch-depth: 0
+          filter: blob:none
 
       - uses: actions/setup-node@v7
         with:
@@ -55,6 +59,12 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Remember the live sitemap
+        if: inputs.environment == 'production' && vars.SITE_URL != ''
+        run: node scripts/indexnow.mjs remember "$SITE_URL"
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
 
       - name: Deploy to Cloudflare Pages
         id: deploy
@@ -84,6 +94,12 @@ jobs:
         run: node scripts/smoke.mjs "$URL"
         env:
           URL: ${{ steps.address.outputs.url }}
+
+      - name: Tell Bing and other search engines what changed
+        if: inputs.environment == 'production' && vars.SITE_URL != ''
+        run: node scripts/indexnow.mjs submit "$SITE_URL"
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
 
       - name: Summary
         if: always()

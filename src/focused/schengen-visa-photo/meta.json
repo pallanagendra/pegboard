@@ -1,0 +1,56 @@
+{
+  "tool": "passport-photo-maker",
+  "name": "Schengen visa photo",
+  "title": "Schengen Visa Photo: Crop to 35x45 mm and Print, No Upload",
+  "description": "Crop your photo to 35 × 45 mm for a Schengen visa, with the face at 32 to 36 mm, and print it on a 4 × 6 sheet. Free, and never uploaded.",
+  "summary": "Crop your photo to 35 × 45 mm with the face at 32 to 36 mm, ready to print.",
+  "preset": {
+    "doc": "schengen-visa"
+  },
+  "facts": [
+    [
+      "Photo size",
+      "35 × 45 mm"
+    ],
+    [
+      "Face height",
+      "32 to 36 mm, chin to top of head"
+    ],
+    [
+      "Saves",
+      "A JPG sharp enough to print, and 4 × 6 inch sheets with 3 or 4 copies"
+    ]
+  ],
+  "related": [
+    "passport-photo-maker",
+    "us-passport-photo",
+    "heic-to-jpg"
+  ],
+  "howTo": [
+    "Open the photo page of the consulate or visa centre you’re applying to, and note its size and background color.",
+    "Choose your photo here. Drag and zoom until your <strong>chin is on the lower line</strong> and the top of your head is in the shaded band.",
+    "Download a 4 × 6 sheet, have it printed on photo paper at actual size, and measure one photo with a ruler."
+  ],
+  "faq": [
+    {
+      "q": "Is the photo size the same for every Schengen country?",
+      "a": "Nearly always 35 × 45 mm, but the consulate decides. Spain’s consulate in Chicago, for example, asks for about 2 × 2 inches. For that size use the <a href=\"../us-passport-photo/\">US passport photo</a> page."
+    },
+    {
+      "q": "What color should the background be?",
+      "a": "Plain and light. Consulates word it differently: some want white, others light grey. A light grey wall suits most of them."
+    },
+    {
+      "q": "Can I keep my glasses on?",
+      "a": "Often yes, if your eyes are clearly visible with no glare and no tint. Taking them off is safer."
+    },
+    {
+      "q": "What about children?",
+      "a": "Rules for young children are looser. Poland’s, for example, accept a face of 22 to 36 mm for children up to 9. Check your consulate’s page."
+    },
+    {
+      "q": "Is this an official website?",
+      "a": "No. Pegboard is an independent free site, isn’t affiliated with any embassy or consulate, and can’t promise your photo will be accepted."
+    }
+  ]
+}

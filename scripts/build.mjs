@@ -5,6 +5,8 @@
  *   src/layout.html          shared page shell (header, footer)
  *   src/pages/*.html         home, about, 404
  *   src/tools/<slug>/        one folder per tool: meta.json, body.html, tool.js (+ optional logic.js)
+ *   src/focused/<slug>/      a tool set up for one job ("HEIC to PDF"): meta.json + content.html
+ *   src/categories/<key>.html   the text on each category page; titles are in site.config.mjs
  *   src/assets/              css, js, fonts, images, vendored libraries (copied as-is)
  *
  * Environment variables:
@@ -15,6 +17,7 @@
  */
 import { readFile, writeFile, mkdir, readdir, rm, cp } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import config from '../site.config.mjs';
@@ -81,6 +84,23 @@ function jsonLd(data) {
   return `<script type="application/ld+json">${json}</script>`;
 }
 
+// When files last changed, from Git ("2026-12-15T20:28:00.000Z"), or '' when that isn't known.
+// CI checks out only the latest commit, where every file looks new, so dates are left out there.
+// The deploy job fetches the history, and its dates go into the sitemap and onto the pages.
+function git(...args) {
+  try {
+    return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  } catch {
+    return '';
+  }
+}
+const hasHistory = git('rev-parse', '--is-shallow-repository') === 'false';
+function lastChanged(...paths) {
+  const when = hasHistory ? git('log', '-1', '--format=%cI', '--', ...paths) : '';
+  return when ? new Date(when).toISOString() : '';
+}
+const longDate = (iso) => new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(iso));
+
 async function readText(p) {
   return readFile(p, 'utf8');
 }
@@ -138,6 +158,52 @@ async function loadTools() {
   return tools;
 }
 
+/**
+ * Focused pages: a tool with some options already chosen and its own explanation, for one specific job.
+ * Each one must do something its tool's main page doesn't: search engines treat near-copies as spam.
+ */
+async function loadFocused(tools) {
+  const dir = path.join(SRC, 'focused');
+  const pages = [];
+  if (!existsSync(dir)) return pages;
+  for (const slug of (await readdir(dir, { withFileTypes: true })).filter((d) => d.isDirectory()).map((d) => d.name).sort()) {
+    const where = `src/focused/${slug}`;
+    const meta = JSON.parse(await readText(path.join(dir, slug, 'meta.json')));
+    for (const field of ['tool', 'name', 'title', 'description', 'summary', 'preset', 'howTo', 'faq']) {
+      if (!meta[field]) fail(`${where}/meta.json is missing "${field}"`);
+    }
+    if (existsSync(path.join(SRC, 'tools', slug))) fail(`${where}: there is already a tool with that address`);
+    const tool = tools.find((t) => t.slug === meta.tool);
+    if (!tool) {
+      if (existsSync(path.join(SRC, 'tools', meta.tool))) continue; // its tool is a draft, left out of this build
+      fail(`${where}: there is no tool called "${meta.tool}"`);
+    }
+    let body = tool.body;
+    for (const [from, to] of meta.swap || []) {
+      if (body.split(from).length !== 2) fail(`${where}: "${from}" should appear once in ${meta.tool}/body.html`);
+      body = body.replace(from, () => to);
+    }
+    pages.push({
+      ...meta,
+      slug,
+      base: tool,
+      category: tool.category,
+      vendor: tool.vendor,
+      isolate: tool.isolate,
+      draft: tool.draft,
+      order: tool.order,
+      icon: tool.icon,
+      facts: [...(meta.facts || tool.facts || [])],
+      related: meta.related || [tool.slug, ...(tool.related || [])],
+      body,
+      content: await readText(path.join(dir, slug, 'content.html')),
+      folder: path.join(dir, slug),
+    });
+  }
+  pages.sort((a, b) => a.order - b.order || a.name.localeCompare(b.name));
+  return pages;
+}
+
 // ---------------------------------------------------------------- page parts
 
 function envBanner() {
@@ -166,7 +232,8 @@ function footerToolLists(tools, root) {
       const inCat = tools.filter((t) => t.category === key);
       if (!inCat.length) return '';
       const items = inCat.map((t) => `<li><a href="${link(root, `tools/${t.slug}/`)}">${esc(t.name)}</a></li>`).join('');
-      return `        <div class="site-footer__col"><p class="site-footer__heading">${esc(label)}</p><ul>${items}</ul></div>`;
+      const heading = `<a href="${link(root, `${config.categoryPages[key].slug}/`)}">${esc(label)}</a>`;
+      return `        <div class="site-footer__col"><p class="site-footer__heading">${heading}</p><ul>${items}</ul></div>`;
     })
     .join('\n');
 }
@@ -186,6 +253,14 @@ function toolMenu(tools, root) {
       return `      <section class="menu__group" data-menu-group><h3 class="menu__heading">${esc(label)}</h3><ul class="menu__list">${items}</ul></section>`;
     })
     .join('\n');
+}
+
+/** Who makes the site, for the About page. Empty until site.config.mjs names someone. */
+function makerHtml() {
+  const { maker, codeUrl } = config;
+  const by = maker.name ? `${esc(config.name)} is made by ${maker.url ? `<a href="${esc(maker.url)}">${esc(maker.name)}</a>` : esc(maker.name)}.` : '';
+  const code = codeUrl ? `Anyone can read its <a href="${esc(codeUrl)}">source code on GitHub</a>, report a problem or suggest a tool there.` : '';
+  return by || code ? `<h2 id="maker">Who makes it</h2>\n      <p>${[by, code].filter(Boolean).join(' ')}</p>` : '';
 }
 
 function baseVars(outFile, tools) {
@@ -209,16 +284,77 @@ function baseVars(outFile, tools) {
     toolMenu: toolMenu(tools, root),
     scripts: '',
     jsonLd: '',
+    ogImage: '',
     bodyClass: '',
   };
 }
 
-function seoVars(target) {
+/** `image`: the page's share picture in src/assets/img/share/ (made by scripts/share-images.mjs), without ".png". */
+function seoVars(target, image = 'home') {
   const url = absoluteUrl(target);
+  const file = `assets/img/share/${image}.png`;
+  if (!existsSync(path.join(SRC, file))) console.warn(`⚠ no share picture for "${image}": run npm run share-images`);
   return {
     canonicalTag: isProd && url ? `<link rel="canonical" href="${esc(url)}">` : '',
     ogUrl: url ? `<meta property="og:url" content="${esc(url)}">` : '',
+    ogImage: siteUrl && existsSync(path.join(SRC, file))
+      ? [
+          `<meta property="og:image" content="${esc(absoluteUrl(file))}">`,
+          '<meta property="og:image:width" content="1200">',
+          '<meta property="og:image:height" content="630">',
+          '<meta name="twitter:card" content="summary_large_image">',
+        ].join('\n  ')
+      : '',
   };
+}
+
+// ---------------------------------------------------------------- structured data (schema.org)
+
+const APP_CATEGORY = { pdf: 'BusinessApplication', images: 'MultimediaApplication', web: 'DeveloperApplication' };
+
+function organization() {
+  return {
+    '@type': 'Organization',
+    name: config.name,
+    ...(siteUrl ? { url: `${siteUrl}/`, logo: absoluteUrl('assets/img/icon-512.png') } : {}),
+    ...(config.codeUrl ? { sameAs: [config.codeUrl] } : {}),
+    ...(config.maker.name ? { parentOrganization: { '@type': 'Organization', name: config.maker.name, ...(config.maker.url ? { url: config.maker.url } : {}) } } : {}),
+  };
+}
+
+/** The same trail as the breadcrumb on the page: [[name, target], …]. Needs the public address. */
+function breadcrumbLd(trail) {
+  if (!siteUrl) return [];
+  return [{
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: trail.map(([name, target], i) => ({ '@type': 'ListItem', position: i + 1, name, item: absoluteUrl(target) })),
+  }];
+}
+
+const plain = (html) => html.replace(/<[^>]+>/g, '');
+
+function faqLd(faq) {
+  if (!faq?.length) return [];
+  return [{
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: plain(f.a) } })),
+  }];
+}
+
+const faqHtml = (faq) => (faq || []).map((f) => `<details class="faq"><summary>${esc(f.q)}</summary><p>${f.a}</p></details>`).join('');
+
+/** "At a glance": what it opens and saves, its limits, the price and where files go, in one place. */
+function factsHtml(tool, updated) {
+  const rows = [
+    ...(tool.facts || []),
+    ['Price', 'Free, no account needed'],
+    ['Privacy', 'Runs in your browser. What you type or open isn’t uploaded'],
+    ['Works on', 'Phones, tablets and computers with a current web browser; nothing to install'],
+    ...(updated ? [['Page updated', longDate(updated)]] : []),
+  ];
+  return `<section class="wrap facts" aria-label="At a glance"><h2>At a glance</h2><dl>${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join('')}</dl></section>`;
 }
 
 // ---------------------------------------------------------------- build
@@ -230,33 +366,48 @@ async function build() {
   await rm(OUT, { recursive: true, force: true });
   await mkdir(OUT, { recursive: true });
   await cp(path.join(SRC, 'assets'), path.join(OUT, 'assets'), { recursive: true });
+  await cp(path.join(SRC, 'assets/img/favicon.ico'), path.join(OUT, 'favicon.ico')); // where browsers and search engines look first
 
   const layout = await readText(path.join(SRC, 'layout.html'));
   const tools = await loadTools();
+  const focused = await loadFocused(tools);
   const pages = []; // for sitemap
 
-  // ---- tool pages
-  for (const tool of tools) {
+  // ---- tool pages, and the focused pages made from them
+  for (const tool of [...tools, ...focused]) {
+    const base = tool.base || tool; // the tool whose code runs on the page
     const outFile = `tools/${tool.slug}/index.html`;
     const target = `tools/${tool.slug}/`;
-    const vars = { ...baseVars(outFile, tools), ...seoVars(target) };
+    const vars = { ...baseVars(outFile, tools), ...seoVars(target, tool.slug) };
     const root = vars.root;
+    const where = `src/${tool.base ? 'focused' : 'tools'}/${tool.slug}`;
+    const updated = lastChanged(where);
+    const category = config.categoryPages[tool.category];
+    const categoryTarget = `${category.slug}/`;
 
     const related = (tool.related || [])
-      .map((slug) => tools.find((t) => t.slug === slug))
+      .map((slug) => [...tools, ...focused].find((t) => t.slug === slug))
       .filter(Boolean);
 
     const howTo = (tool.howTo || []).map((s) => `<li>${s}</li>`).join('');
-    const faq = (tool.faq || [])
-      .map((f) => `<details class="faq"><summary>${esc(f.q)}</summary><p>${f.a}</p></details>`)
-      .join('');
+    const faq = faqHtml(tool.faq);
 
-    const toolBody = render(tool.body, { ...vars }, `src/tools/${tool.slug}/body.html`);
+    const toolBody = render(tool.body, { ...vars }, `src/tools/${base.slug}/body.html`);
+    const about = tool.content ? render(tool.content, { ...vars }, `${where}/content.html`) : '';
+
+    // links between a tool and the focused pages made from it
+    const siblings = focused.filter((f) => f.base === base && f !== tool);
+    const jobs = tool.base
+      ? `<p class="jobs"><span>This is the <a href="${link(root, `tools/${base.slug}/`)}">${esc(base.name)}</a> tool, set up for one job.</span></p>`
+      : siblings.length
+        ? `<p class="jobs"><span>Set up for one job:</span> ${siblings.map((f) => `<a class="chip" href="${link(root, `tools/${f.slug}/`)}">${esc(f.name)}</a>`).join(' ')}</p>`
+        : '';
+    const presetAttrs = tool.base ? ` data-focused="${esc(tool.slug)}" data-preset="${esc(JSON.stringify(tool.preset))}"` : '';
 
     const content = `
     <div class="page-head">
       <div class="wrap">
-        <nav class="crumbs" aria-label="Breadcrumb"><a href="${link(root, '')}#tools">All tools</a><span aria-hidden="true">/</span><a href="${link(root, '')}?category=${esc(tool.category)}#tools">${esc(config.categories[tool.category])}</a></nav>
+        <nav class="crumbs" aria-label="Breadcrumb"><a href="${link(root, '')}">All tools</a><span aria-hidden="true">/</span><a href="${link(root, categoryTarget)}">${esc(category.name)}</a></nav>
         <div class="page-head__row">
           <span class="page-head__icon" aria-hidden="true">${tool.icon}</span>
           <div>
@@ -266,15 +417,18 @@ async function build() {
         </div>
       </div>
     </div>
-    <div class="wrap tool" data-tool="${esc(tool.slug)}">
+    <div class="wrap tool" data-tool="${esc(base.slug)}"${presetAttrs}>
 ${toolBody}
+      ${jobs}
     </div>
+    ${about ? `<section class="wrap prose prose--tool">${about}</section>` : ''}
     ${howTo || faq ? `<section class="wrap guide" aria-label="Help">
       <div class="guide__grid">
         ${howTo ? `<div class="guide__col"><h2>How to use it</h2><ol class="steps">${howTo}</ol></div>` : ''}
         ${faq ? `<div class="guide__col"><h2>Questions</h2>${faq}</div>` : ''}
       </div>
     </section>` : ''}
+    ${factsHtml(tool, updated)}
     ${related.length ? `<section class="wrap related"><h2>Related tools</h2><ul class="tag-grid tag-grid--compact">${related.map((t) => tagCard(t, root)).join('')}</ul></section>` : ''}`;
 
     const vendorScripts = (tool.vendor || [])
@@ -287,24 +441,18 @@ ${toolBody}
         '@type': 'WebApplication',
         name: tool.name,
         description: tool.description,
-        ...(absoluteUrl(target) ? { url: absoluteUrl(target) } : {}),
-        applicationCategory: 'UtilitiesApplication',
+        ...(siteUrl ? { url: absoluteUrl(target), image: absoluteUrl(`assets/img/share/${tool.slug}.png`) } : {}),
+        applicationCategory: APP_CATEGORY[tool.category] || 'UtilitiesApplication',
         operatingSystem: 'Any (runs in the browser)',
+        browserRequirements: 'Requires JavaScript',
         isAccessibleForFree: true,
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+        ...(updated ? { dateModified: updated } : {}),
+        publisher: organization(),
       },
+      ...breadcrumbLd([['All tools', ''], [category.name, categoryTarget], [tool.name, target]]),
+      ...faqLd(tool.faq),
     ];
-    if (tool.faq?.length) {
-      ld.push({
-        '@context': 'https://schema.org',
-        '@type': 'FAQPage',
-        mainEntity: tool.faq.map((f) => ({
-          '@type': 'Question',
-          name: f.q,
-          acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') },
-        })),
-      });
-    }
 
     const html = render(
       layout,
@@ -315,23 +463,89 @@ ${toolBody}
         content,
         bodyClass: 'page-tool',
         jsonLd: ld.map(jsonLd).join('\n  '),
-        scripts: `${vendorScripts}\n  <script type="module" src="./tool.js"></script>`.trimStart(),
+        scripts: `${vendorScripts}\n  <script type="module" src="${tool.base ? `../${base.slug}` : '.'}/tool.js"></script>`.trimStart(),
       },
       'src/layout.html',
     );
     await writeOut(outFile, html);
 
-    // copy the tool's scripts (tool.js, logic.js, anything else ending in .js)
+    // copy the tool's scripts (tool.js, logic.js, anything else ending in .js); focused pages have none
     for (const f of await readdir(tool.folder)) {
       if (f.endsWith('.js')) await cp(path.join(tool.folder, f), path.join(OUT, 'tools', tool.slug, f));
     }
-    pages.push({ target, priority: '0.8' });
+    pages.push({ target, priority: '0.8', updated });
+  }
+
+  // ---- category pages
+  for (const [key, page] of Object.entries(config.categoryPages)) {
+    const inCat = tools.filter((t) => t.category === key);
+    if (!inCat.length) continue;
+    const outFile = `${page.slug}/index.html`;
+    const target = `${page.slug}/`;
+    const vars = { ...baseVars(outFile, tools), ...seoVars(target, page.slug) };
+    const { root } = vars;
+    const source = `src/categories/${key}.html`;
+    const updated = lastChanged(source);
+    const jobs = focused.filter((f) => f.category === key);
+    const content = `
+    <div class="page-head">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb"><a href="${link(root, '')}">All tools</a><span aria-hidden="true">/</span><span aria-current="page">${esc(page.name)}</span></nav>
+        <div class="page-head__row">
+          <div>
+            <h1 class="page-head__title">${esc(page.name)}</h1>
+            <p class="page-head__lede">${esc(page.lede)}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="category-board">
+      <div class="wrap">
+        <ul class="tag-grid">
+${inCat.map((t) => tagCard(t, root, { headingLevel: 'h2' })).join('\n')}
+        </ul>
+      </div>
+    </div>
+    <div class="wrap prose prose--category">
+      ${jobs.length ? `<h2>Set up for one job</h2>
+      <ul class="job-list">${jobs.map((f) => `<li><a href="${link(root, `tools/${f.slug}/`)}">${esc(f.name)}</a>: ${esc(f.summary)}</li>`).join('')}</ul>` : ''}
+${render(await readText(path.join(ROOT, source)), { ...vars }, source)}
+    </div>`;
+    const html = render(
+      layout,
+      {
+        ...vars,
+        pageTitle: esc(`${page.title} | ${config.name}`),
+        description: esc(page.description),
+        content,
+        bodyClass: 'page-category',
+        jsonLd: [
+          {
+            '@context': 'https://schema.org',
+            '@type': 'CollectionPage',
+            name: page.name,
+            description: page.description,
+            ...(siteUrl ? { url: absoluteUrl(target) } : {}),
+            ...(updated ? { dateModified: updated } : {}),
+            publisher: organization(),
+            mainEntity: {
+              '@type': 'ItemList',
+              itemListElement: inCat.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.name, ...(siteUrl ? { url: absoluteUrl(`tools/${t.slug}/`) } : {}) })),
+            },
+          },
+          ...breadcrumbLd([['All tools', ''], [page.name, target]]),
+        ].map(jsonLd).join('\n  '),
+      },
+      'src/layout.html',
+    );
+    await writeOut(outFile, html);
+    pages.push({ target, priority: '0.7', updated });
   }
 
   // ---- home
   {
     const outFile = 'index.html';
-    const vars = { ...baseVars(outFile, tools), ...seoVars('') };
+    const vars = { ...baseVars(outFile, tools), ...seoVars('', 'home') };
     const filters = [['all', 'All'], ...Object.entries(config.categories).filter(([k]) => tools.some((t) => t.category === k))]
       .map(([key, label], i) => `<button type="button" class="chip" data-filter="${esc(key)}" aria-pressed="${i === 0}">${esc(label)}</button>`)
       .join('');
@@ -341,6 +555,10 @@ ${toolBody}
         ...vars,
         toolGrid: tools.map((t) => tagCard(t, vars.root, { headingLevel: 'h2' })).join('\n'),
         categoryFilters: filters,
+        categoryLinks: Object.entries(config.categoryPages)
+          .filter(([key]) => tools.some((t) => t.category === key))
+          .map(([, page]) => `<a href="${link(vars.root, `${page.slug}/`)}">${esc(page.name)}</a>`)
+          .join(''),
         toolCount: String(tools.length),
       },
       'src/pages/index.html',
@@ -359,40 +577,42 @@ ${toolBody}
           name: config.name,
           description: config.description,
           ...(siteUrl ? { url: `${siteUrl}/` } : {}),
+          publisher: organization(),
         }),
         scripts: `  <script type="module" src="${vars.root}assets/js/home.js"></script>`,
       },
       'src/layout.html',
     );
     await writeOut(outFile, html);
-    pages.push({ target: '', priority: '1.0' });
+    pages.push({ target: '', priority: '1.0', updated: lastChanged('src/pages/index.html', 'site.config.mjs') });
   }
 
   // ---- simple pages
   for (const [name, outFile, title, description] of [
-    ['about', 'about/index.html', `About and privacy | ${config.name}`, `What ${config.name} is, and how it handles your data: it doesn't — every tool runs in your browser.`],
+    ['about', 'about/index.html', `About and privacy | ${config.name}`, `What ${config.name} is, how its tools work without uploading your files, how to check that yourself, and what the site counts.`],
     ['404', '404.html', `Page not found | ${config.name}`, 'This page does not exist.'],
   ]) {
-    const vars = { ...baseVars(outFile, tools), ...seoVars(name === 'about' ? 'about/' : '') };
+    const vars = { ...baseVars(outFile, tools), ...seoVars(name === 'about' ? 'about/' : '', 'home') };
     if (name === '404') {
       vars.canonicalTag = '';
       vars.ogUrl = '';
+      vars.ogImage = '';
       vars.robotsMeta = '<meta name="robots" content="noindex">';
     }
     const body = render(
       await readText(path.join(SRC, `pages/${name}.html`)),
-      { ...vars, toolGrid: tools.slice(0, 6).map((t) => tagCard(t, vars.root)).join('\n') },
+      { ...vars, maker: makerHtml(), toolGrid: tools.slice(0, 6).map((t) => tagCard(t, vars.root)).join('\n') },
       `src/pages/${name}.html`,
     );
     const html = render(layout, { ...vars, pageTitle: esc(title), description: esc(description), content: body, bodyClass: `page-${name}` }, 'src/layout.html');
     await writeOut(outFile, html);
-    if (name === 'about') pages.push({ target: 'about/', priority: '0.3' });
+    if (name === 'about') pages.push({ target: 'about/', priority: '0.3', updated: lastChanged('src/pages/about.html') });
   }
 
   // ---- private usage page: never indexed, not linked or in the sitemap; the numbers need the stats key
   {
     const outFile = 'stats/index.html';
-    const vars = { ...baseVars(outFile, tools), canonicalTag: '', ogUrl: '' };
+    const vars = { ...baseVars(outFile, tools), canonicalTag: '', ogUrl: '', ogImage: '' };
     vars.robotsMeta = '<meta name="robots" content="noindex, nofollow">';
     const toolsJson = JSON.stringify(tools.map((t) => ({ slug: t.slug, name: t.name }))).replace(/</g, '\\u003c');
     const body = render(await readText(path.join(SRC, 'pages/stats.html')), { ...vars, toolsJson }, 'src/pages/stats.html');
@@ -412,16 +632,17 @@ ${toolBody}
   }
 
   // ---- robots.txt, sitemap.xml, _headers
-  const today = buildTime.slice(0, 10);
   if (isProd) {
-    // production is always open to search engines; the sitemap needs the public address
+    // production is always open to search engines and AI assistants; the sitemap needs the public address
     await writeOut('robots.txt', `User-agent: *\nAllow: /\n${siteUrl ? `\nSitemap: ${siteUrl}/sitemap.xml\n` : ''}`);
   }
   if (isProd && siteUrl) {
     const urls = pages
-      .map((p) => `  <url><loc>${esc(absoluteUrl(p.target))}</loc><lastmod>${today}</lastmod><priority>${p.priority}</priority></url>`)
+      .map((p) => `  <url><loc>${esc(absoluteUrl(p.target))}</loc>${p.updated ? `<lastmod>${p.updated}</lastmod>` : ''}<priority>${p.priority}</priority></url>`)
       .join('\n');
     await writeOut('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
+    // proves to Bing and the other IndexNow engines that this site sent the list of changed pages
+    await writeOut(`${config.indexNowKey}.txt`, config.indexNowKey);
   } else if (!isProd) {
     await writeOut('robots.txt', `# ${env} build: keep search engines out\nUser-agent: *\nDisallow: /\n`);
   }
@@ -449,7 +670,7 @@ ${toolBody}
   const isolateHeaders = '  Cross-Origin-Opener-Policy: same-origin\n  Cross-Origin-Embedder-Policy: require-corp\n';
   // One rule per tool: Cloudflare's splat also matches the page itself, and a second rule would make it
   // send the header twice ("require-corp, require-corp"), which browsers ignore.
-  const isolated = tools
+  const isolated = [...tools, ...focused]
     .filter((t) => t.isolate)
     .map((t) => `/tools/${t.slug}/*\n${isolateHeaders}`)
     .join('\n');
@@ -480,10 +701,10 @@ ${isolated ? `\n${isolated}` : ''}`,
 
   await writeOut(
     'build-info.json',
-    JSON.stringify({ name: config.name, version: pkg.version, env, sha: buildSha, builtAt: buildTime, tools: tools.map((t) => t.slug) }, null, 2) + '\n',
+    JSON.stringify({ name: config.name, version: pkg.version, env, sha: buildSha, builtAt: buildTime, tools: tools.map((t) => t.slug), pages: pages.map((p) => `/${p.target}`) }, null, 2) + '\n',
   );
 
-  console.log(`✔ Built ${tools.length} tools + ${pages.length - tools.length} pages into ${path.relative(ROOT, OUT) || OUT} in ${Date.now() - started} ms`);
+  console.log(`✔ Built ${tools.length} tools, ${focused.length} focused pages + ${pages.length - tools.length - focused.length} pages into ${path.relative(ROOT, OUT) || OUT} in ${Date.now() - started} ms`);
 }
 
 await build();

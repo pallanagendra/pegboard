@@ -4,11 +4,16 @@
   "h1": "Word to PDF",
   "description": "Convert Word documents (DOCX) to PDF in your browser, with selectable text, working links and bookmarks. Preview first. Nothing is uploaded.",
   "summary": "Turn a Word document into a PDF with selectable text and working links.",
-  "category": "files",
+  "category": "pdf",
   "order": 158,
   "vendor": ["pdf-lib-1.17.1.min.js", "fontkit-1.1.1.min.js"],
   "keywords": ["word to pdf", "docx to pdf", "convert word to pdf", "doc to pdf", "word document to pdf", "save word as pdf", "google docs to pdf", "docx converter", "pdf"],
   "related": ["pdf-to-word", "merge-pdf", "image-to-pdf", "split-pdf"],
+  "facts": [
+    ["Opens", "Up to 20 DOCX files at a time. Old DOC files need saving as DOCX first"],
+    ["Saves", "PDF with selectable text, links and bookmarks"],
+    ["Not converted", "Charts, SmartArt and WordArt"]
+  ],
   "howTo": [
     "Choose one or more <code>.docx</code> files, or drop them on the page. Each one is converted right away.",
     "Page through the preview to check it. Anything worth a second look, such as a font that had to be replaced, is listed above it.",

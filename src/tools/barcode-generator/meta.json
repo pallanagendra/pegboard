@@ -9,6 +9,11 @@
   "keywords": ["barcode", "bar code", "code128", "code 128", "ean", "ean-13", "ean13", "upc", "upc-a", "code39", "itf-14", "sku", "label", "product", "inventory"],
   "vendor": ["jsbarcode-3.12.3.min.js"],
   "related": ["qr-code-generator", "word-counter"],
+  "facts": [
+    ["Types", "Code 128, EAN-13, UPC-A, Code 39 and ITF-14"],
+    ["Saves", "SVG and PNG"],
+    ["Check digits", "Worked out for you"]
+  ],
   "howTo": [
     "Type the value you want to encode, like a SKU or product number.",
     "Pick a format. Use <strong>Code 128</strong> for anything internal; use <strong>EAN-13</strong> or <strong>UPC-A</strong> only for registered retail product numbers.",

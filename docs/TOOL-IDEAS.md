@@ -4,9 +4,9 @@ Every tool here runs entirely in the browser. That keeps hosting free and keeps 
 
 Effort: **S** = an evening, **M** = a weekend.
 
-## Build status (November 2026)
+## Build status (December 2026)
 
-34 tools on pegboard.page, the main address since November 2026 (tools.nexwavesolutions.net still serves the same site). Since release 0.3.0 the home page lists them by US monthly searches (most searched first), and the categories are ordered by their combined demand: Everyday, Calculators, Generators, Text, Images and PDF, Web & developer. To place a new tool, set `order` in its `meta.json` between its neighbours by demand (the numbers go up in tens).
+34 tools on pegboard.page, the main address since November 2026 (tools.nexwavesolutions.net still serves the same site). Since release 0.3.0 the home page lists them by US monthly searches (most searched first), and the categories are ordered by their combined demand: Everyday, Calculators, Generators, Text, PDF, Images, Web & developer (PDF and Images were one category until 0.9.0). To place a new tool, set `order` in its `meta.json` between its neighbours by demand (the numbers go up in tens).
 
 | Release | Tools |
 |---|---|
@@ -20,6 +20,7 @@ Effort: **S** = an evening, **M** = a weekend.
 | 0.6.2 | Cloudflare Web Analytics allowed by the Content-Security-Policy (it was blocked); About page says what it counts |
 | 0.7.0 | Usage counts per tool (opened, used, downloaded, copied, with the option picked) and error reports, stored as daily totals in Cloudflare D1; private `/stats/` page; About page says exactly what's sent |
 | 0.8.0 | Image to PDF, PDF to Word, Word to PDF, PDF to image, Split PDF |
+| 0.9.0 | Getting found: seven category pages, nine focused pages, facts on every tool, share pictures, IndexNow, real sitemap dates. See [VISIBILITY.md](VISIBILITY.md) |
 
 Still to build: margin calculator, salary to hourly, meta description checker, and the PDF follow-ups below.
 
@@ -32,7 +33,7 @@ With Merge PDF that makes six, all running on the visitor's device. The two Word
 Next, in this order:
 
 1. **Compress PDF** (M): 2,240,000 searches a month in India (Semrush). Shrinks the pictures inside a PDF; reuses the code that's here.
-2. **Focused pages** for HEIC to PDF, PNG to PDF and PDF to PNG (S): the same tools with their own title, text and preset.
+2. **Focused pages** (S): HEIC to PDF and PDF to PNG are done (0.9.0). Let Search Console show which to add next.
 3. **Rotate and reorder PDF pages** (S): the page grid from Split PDF plus drag and drop.
 4. **OCR for scans** (M to L): Tesseract in the browser, so PDF to Word can handle scanned pages.
 
@@ -142,12 +143,12 @@ Often worth more than a new tool, because the page already ranks.
 
 ## Growth playbook
 
-Google says its AI Overviews and AI Mode use the same ranking systems as normal results, so the same work covers both Google and AI assistants.
+Google says its AI Overviews and AI Mode use the same ranking systems as normal results, so the same work covers both Google and AI assistants. The step-by-step version, with the facts and listing text to use, is in [VISIBILITY.md](VISIBILITY.md).
 
-1. **Search Console and Bing Webmaster Tools.** Verify `nexwavesolutions.net` as a Domain property, submit the sitemap, request indexing for each new page. In Bing Webmaster Tools, use *Import from Google Search Console*. Bing's index feeds Microsoft Copilot and other AI search tools.
+1. **Search Console and Bing Webmaster Tools.** Verify `pegboard.page` as a Domain property, submit the sitemap, request indexing for each new page. In Bing Webmaster Tools, use *Import from Google Search Console*. Bing's index feeds Microsoft Copilot and other AI search tools.
 2. **Genuine mentions.** Show HN, Product Hunt, AlternativeTo, relevant Reddit communities (follow their rules), a "how I built this" post on dev.to, and a short post per tool on the NexWave WordPress blog. Avoid paid or fake mentions.
-3. **Focused pages for specific searches,** each with real explanation — a few good ones beat many thin ones.
-4. **Share images** (`og:image`, 1200×630) so links look good in chats and social posts, and **IndexNow** pings so Bing and others pick up new pages within minutes.
+3. **Focused pages for specific searches** (nine since 0.9.0), each with real explanation — a few good ones beat many thin ones.
+4. **Share images** (`og:image`, 1200×630) so links look good in chats and social posts, and **IndexNow** pings so Bing and others pick up new pages within minutes (both done in 0.9.0).
 5. **Measure without cookies** (done in 0.6.2). Cloudflare Web Analytics is on; the policy allows `https://static.cloudflareinsights.com` to `script-src` and `https://cloudflareinsights.com` to `connect-src` in the Content-Security-Policy in `scripts/build.mjs`. Since 0.7.0 the site also counts what people do in each tool and logs errors (see the README's *Usage counts and errors*); use `/stats/` to see which tools get used, not just visited, before deciding what to build next.
 6. **Make it installable** (web app manifest + service worker) so the tools work offline and live on a phone's home screen.
 7. **Ship something every week or two.** Each tool is a new page that can rank and a reason to come back.
@@ -159,7 +160,7 @@ Skip: `llms.txt` (Google says Search ignores it, and most such files are never r
 1. `npm run new-tool -- "Tool name" category` — creates the folder as a **draft**.
 2. Put pure logic in `logic.js` and test it in `tests/` (look at `tests/tools.test.mjs`).
 3. Write `meta.json` like a search result: `title` around 60 characters with the main keyword first, `description` under 155, three or four real FAQ questions.
-4. Add `related` links both ways, to and from existing tools.
+4. Add `related` links both ways, to and from existing tools, a line about it in `src/categories/`, and its share picture (`npm run share-images`).
 5. Open a PR to `develop`, check it on dev and on a phone, then remove `"status": "draft"` and release.
 
 Sources: [seodata.dev keyword data](https://www.seodata.dev/), [Ahrefs: The free tools SEO strategy](https://ahrefs.com/blog/the-free-tools-seo-strategy/), [Ahrefs Top: calculator.net](https://ahrefstop.com/websites/calculator.net), [Google: Optimizing for generative AI features](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide).

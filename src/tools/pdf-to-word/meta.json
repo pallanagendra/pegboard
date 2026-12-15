@@ -4,10 +4,15 @@
   "h1": "PDF to Word",
   "description": "Turn a PDF into an editable Word document in your browser. Keeps headings, lists, tables, columns and pictures. Free, and nothing is uploaded.",
   "summary": "Turn a PDF into a Word document you can edit, with its tables and pictures.",
-  "category": "files",
+  "category": "pdf",
   "order": 157,
   "keywords": ["pdf to word", "pdf to docx", "convert pdf to word", "pdf to doc", "edit pdf in word", "pdf to editable word", "pdf converter", "extract text from pdf", "pdf"],
   "related": ["word-to-pdf", "split-pdf", "pdf-to-image", "merge-pdf"],
+  "facts": [
+    ["Opens", "Up to 20 PDFs at a time, including ones that need a password if you know it"],
+    ["Saves", "DOCX, for Word, Google Docs, Pages and LibreOffice"],
+    ["Scanned pages", "Kept as pictures, not turned into text"]
+  ],
   "howTo": [
     "Choose one or more PDFs, or drop them on the page. If one has a password, you’re asked for it.",
     "Each file is converted right away. The panel shows what was found, and lists anything worth checking.",

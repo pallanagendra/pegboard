@@ -19,27 +19,27 @@ Small web tools that do one job well: 34 of them, live at https://pegboard.page.
 | Barcode generator | Generators | `/tools/barcode-generator/` |
 | Password generator | Generators | `/tools/password-generator/` |
 | Color picker | Web & developer | `/tools/color-picker/` |
-| Background remover | Images and PDF | `/tools/background-remover/` |
-| Image to PDF | Images and PDF | `/tools/image-to-pdf/` |
-| PDF to Word | Images and PDF | `/tools/pdf-to-word/` |
-| Word to PDF | Images and PDF | `/tools/word-to-pdf/` |
-| PDF to image | Images and PDF | `/tools/pdf-to-image/` |
-| HEIC to JPG | Images and PDF | `/tools/heic-to-jpg/` |
+| Background remover | Images | `/tools/background-remover/` |
+| Image to PDF | PDF | `/tools/image-to-pdf/` |
+| PDF to Word | PDF | `/tools/pdf-to-word/` |
+| Word to PDF | PDF | `/tools/word-to-pdf/` |
+| PDF to image | PDF | `/tools/pdf-to-image/` |
+| HEIC to JPG | Images | `/tools/heic-to-jpg/` |
 | JSON formatter | Web & developer | `/tools/json-formatter/` |
-| Merge PDF | Images and PDF | `/tools/merge-pdf/` |
-| Split PDF | Images and PDF | `/tools/split-pdf/` |
-| Image resizer | Images and PDF | `/tools/image-resizer/` |
+| Merge PDF | PDF | `/tools/merge-pdf/` |
+| Split PDF | PDF | `/tools/split-pdf/` |
+| Image resizer | Images | `/tools/image-resizer/` |
 | Days between dates | Calculators | `/tools/days-between-dates/` |
 | Audio to text | Text | `/tools/audio-to-text/` |
-| Image compressor | Images and PDF | `/tools/image-compressor/` |
+| Image compressor | Images | `/tools/image-compressor/` |
 | Base64 encoder and decoder | Web & developer | `/tools/base64-encoder-decoder/` |
-| Image converter | Images and PDF | `/tools/image-converter/` |
+| Image converter | Images | `/tools/image-converter/` |
 | Case converter | Text | `/tools/case-converter/` |
 | URL encoder and decoder | Web & developer | `/tools/url-encoder-decoder/` |
-| Passport photo maker | Images and PDF | `/tools/passport-photo-maker/` |
+| Passport photo maker | Images | `/tools/passport-photo-maker/` |
 | iFrame embed code generator | Web & developer | `/tools/iframe-generator/` |
 
-**New here?** Follow [docs/SETUP-GUIDE.md](docs/SETUP-GUIDE.md) to put this on GitHub, connect the pipeline and go live. Ideas for what to build next are in [docs/TOOL-IDEAS.md](docs/TOOL-IDEAS.md).
+**New here?** Follow [docs/SETUP-GUIDE.md](docs/SETUP-GUIDE.md) to put this on GitHub, connect the pipeline and go live. Ideas for what to build next are in [docs/TOOL-IDEAS.md](docs/TOOL-IDEAS.md), and how to get the site found by search engines and AI assistants is in [docs/VISIBILITY.md](docs/VISIBILITY.md).
 
 ## Run it locally
 
@@ -56,7 +56,7 @@ npm run new-tool -- "Case converter" text   # scaffold a new tool as a draft
 Plain HTML, CSS and JavaScript, assembled by one small build script — no framework to keep up to date.
 
 ```
-site.config.mjs          site name, URLs per environment, categories
+site.config.mjs          site name, URLs per environment, categories and their page titles, IndexNow key
 src/layout.html          shared header and footer
 src/pages/               home, about, 404, stats (private usage page)
 src/tools/<slug>/
@@ -65,13 +65,17 @@ src/tools/<slug>/
   logic.js               pure functions (unit tested)
   tool.js                wires logic.js to the page
   icon.svg
-src/assets/              css, shared js, fonts, vendored libraries
+src/focused/<slug>/      a tool set up for one job, such as HEIC to PDF: meta.json + content.html
+src/categories/<key>.html  the text on each category page
+src/assets/              css, shared js, fonts, vendored libraries, share pictures (img/share/)
 src/assets/models/       on-device AI models, split into parts (made by scripts/models/prepare.py)
 functions/api/           Cloudflare Pages Functions: usage.js (counts in), stats.js (numbers out)
 server/usage-store.js    the usage database: tables, counting, reading
 scripts/build.mjs        builds dist/ for an environment (SITE_ENV=dev|staging|production)
 scripts/check.mjs        fails the build on missing titles, broken links, oversized pages
 scripts/smoke.mjs        after deploy: checks every live page serves this exact commit
+scripts/share-images.mjs  draws the pictures for shared links and the icons (needs Playwright; results are committed)
+scripts/indexnow.mjs     after a production deploy: tells Bing and others which pages changed
 scripts/pages-project.mjs  creates the Cloudflare Pages project on the first deploy
 tests/                   node --test unit tests
 .github/workflows/       CI, deploy pipeline, manual redeploy/rollback
@@ -85,6 +89,15 @@ What changes per environment:
 | Search engines | blocked (`noindex`, `robots.txt`, `X-Robots-Tag`) | allowed, `sitemap.xml` generated |
 | Draft tools (`"status": "draft"`) | shown with a badge | left out |
 | Canonical URLs | — | from `SITE_URL` |
+
+## Search engines and AI assistants
+
+- **Category pages** (`/pdf-tools/` and six more): titles in `site.config.mjs`, text in `src/categories/`.
+- **Focused pages** (`src/focused/`): a tool with options already chosen (`preset`, by the form control's name) and its own title, explanation and questions. They run the tool's own `tool.js`, are listed on the tool's page and its category page, and count as that tool in `/stats/`. Add one only when it does something the main page doesn't: near-copies are treated as spam.
+- **At a glance:** `facts` in a tool's `meta.json`, as `[label, text]` pairs. Price, privacy and the date are added by the build.
+- **Dates** come from each page's last Git commit, so the sitemap only shows a new date when a page changed. The deploy job fetches the history for this.
+- **Share pictures:** after adding a tool or page, run `npm run share-images` and commit the result. A test fails if one is missing.
+- **Who makes it:** fill in `maker` and `codeUrl` in `site.config.mjs` to show them on the About page and in the structured data.
 
 ## Usage counts and errors
 
@@ -122,7 +135,7 @@ To check a change to either converter, run the tests, then compare a few real do
 
 ## The pipeline
 
-Hosting is one Cloudflare Pages project, `pegboard`. Dev and staging are its preview branches (`dev.pegboard.pages.dev`, `staging.pegboard.pages.dev`); production is its `main` branch (`pegboard.pages.dev`, plus your custom subdomain via a CNAME record at your DNS provider).
+Hosting is one Cloudflare Pages project, `pegboard`. Cloudflare gave it the address `pegboard-bhk.pages.dev`. Dev and staging are its preview branches (`dev.pegboard-bhk.pages.dev`, `staging.pegboard-bhk.pages.dev`); production is its `main` branch, served at `pegboard.page`.
 
 ```
 feature/* ──PR──▶ develop ──▶ CI ──▶ dev
@@ -130,10 +143,10 @@ feature/* ──PR──▶ develop ──▶ CI ──▶ dev
 ```
 
 - `ci.yml` — build, page/link checks and unit tests on every pull request
-- `deploy.yml` — on push to `develop` or `main`, runs CI then deploys; production waits for approval
+- `deploy.yml` — on push to `develop` or `main`, runs CI then deploys; production waits for approval if the `production` environment has required reviewers
 - `deploy-env.yml` — reusable: build for one environment, `wrangler pages deploy` to Cloudflare Pages, smoke test
 - `redeploy.yml` — manual deploy of any branch or tag to any environment (also how you roll back)
 
 ## Security headers
 
-Every response carries a strict Content-Security-Policy (no third-party scripts, styles or fonts), `nosniff`, a referrer policy and a permissions policy, generated into `dist/_headers` by the build. Libraries are vendored in `src/assets/vendor/` — see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+Every response carries a strict Content-Security-Policy (no third-party scripts, styles or fonts, apart from Cloudflare’s page counter), `nosniff`, a referrer policy and a permissions policy, generated into `dist/_headers` by the build. Libraries are vendored in `src/assets/vendor/` — see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

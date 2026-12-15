@@ -1,0 +1,56 @@
+{
+  "tool": "passport-photo-maker",
+  "name": "India passport photo",
+  "title": "India Passport Photo: 630x810 Pixels for Passport Seva",
+  "description": "Crop a photo to 630 × 810 pixels for Passport Seva, or print it at 3.5 × 4.5 cm, with guides for the face size. Free, and never uploaded.",
+  "summary": "Crop your photo to 630 × 810 pixels for Passport Seva, or print it at 3.5 × 4.5 cm.",
+  "preset": {
+    "doc": "in-passport"
+  },
+  "facts": [
+    [
+      "Digital photo",
+      "630 × 810 pixels, kept under 250 KB"
+    ],
+    [
+      "Face",
+      "80% to 85% of the photo"
+    ],
+    [
+      "Printed photo",
+      "3.5 × 4.5 cm, with sheets of 3 or 4 on 4 × 6 inch paper"
+    ]
+  ],
+  "related": [
+    "passport-photo-maker",
+    "compress-image-to-100kb",
+    "heic-to-jpg"
+  ],
+  "howTo": [
+    "Take the photo against a plain white wall, in even light, without glasses.",
+    "Choose it here, then drag and zoom until your <strong>chin is on the lower line</strong> and the top of your hair is in the shaded band.",
+    "Press <strong>Download photo</strong> for the 630 × 810 pixel file, or download a 4 × 6 sheet to print."
+  ],
+  "faq": [
+    {
+      "q": "Do I need to bring a photo to the Passport Seva Kendra?",
+      "a": "Usually not. A Passport Seva Kendra takes your photo at the counter. Printed photos are for paper forms handed in elsewhere, such as at a District Passport Cell."
+    },
+    {
+      "q": "I’m applying at an Indian embassy or consulate abroad. Which size?",
+      "a": "Many of them ask for 2 × 2 inch photos instead, so check the page of the embassy, consulate or visa centre you’re using. The <a href=\"../us-passport-photo/\">2 × 2 inch version</a> of this tool has that size."
+    },
+    {
+      "q": "How is the 80% to 85% measured?",
+      "a": "India’s guideline doesn’t say exactly. The guides here measure from the top of your hair to your chin."
+    },
+    {
+      "q": "Can I wear glasses?",
+      "a": "No, take them off for the photo."
+    },
+    {
+      "q": "Is this an official Passport Seva tool?",
+      "a": "No. Pegboard is an independent free site. It isn’t affiliated with Passport Seva or the Ministry of External Affairs, and it can’t promise your photo will be accepted."
+    }
+  ]
+}

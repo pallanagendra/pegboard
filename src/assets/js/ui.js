@@ -143,21 +143,30 @@ export function bindColorPairs(root = document) {
   });
 }
 
-/** Save and restore a form's values in this browser only (sessionStorage). */
+/** Put saved or preset values into a form's named controls. */
+function fillForm(form, values) {
+  for (const el of form.elements) {
+    if (!el.name || !(el.name in values)) continue;
+    if (el.type === 'checkbox') el.checked = !!values[el.name];
+    else if (el.type === 'radio') el.checked = values[el.name] === el.value;
+    else el.value = values[el.name];
+    // let helpers (range labels, color swatches) catch up with the new value
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+}
+
+/**
+ * Save and restore a form's values in this browser only (sessionStorage).
+ * A focused page (src/focused/) is a tool with some options already chosen: it starts from its
+ * data-preset, and remembers its own values so they don't mix with the tool's main page.
+ */
 export function persistForm(form, key) {
-  const storageKey = `tool:${key}`;
+  const page = document.querySelector('[data-tool]')?.dataset ?? {};
+  const storageKey = `tool:${page.focused || key}`;
+  if (page.preset) fillForm(form, JSON.parse(page.preset));
   try {
     const saved = JSON.parse(sessionStorage.getItem(storageKey) || 'null');
-    if (saved) {
-      for (const el of form.elements) {
-        if (!el.name || !(el.name in saved)) continue;
-        if (el.type === 'checkbox') el.checked = !!saved[el.name];
-        else if (el.type === 'radio') el.checked = saved[el.name] === el.value;
-        else el.value = saved[el.name];
-        // let helpers (range labels, color swatches) catch up with the restored value
-        el.dispatchEvent(new Event('input', { bubbles: true }));
-      }
-    }
+    if (saved) fillForm(form, saved);
   } catch { /* storage unavailable */ }
   const saveNow = () => {
     try { sessionStorage.setItem(storageKey, JSON.stringify(readForm(form))); } catch { /* ignore */ }

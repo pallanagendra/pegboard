@@ -9,6 +9,11 @@
   "keywords": ["qr", "qr code", "qrcode", "wifi", "wi-fi", "vcard", "contact", "link", "menu", "sms", "email", "scan"],
   "vendor": ["qrcode-generator-2.0.4.js"],
   "related": ["barcode-generator", "url-encoder-decoder"],
+  "facts": [
+    ["Makes codes for", "Links, text, Wi-Fi, contacts, email, phone and SMS"],
+    ["Saves", "SVG, and PNG up to 2,048 pixels"],
+    ["Expires", "Never: the code holds your link or text itself"]
+  ],
   "howTo": [
     "Choose what the code should open: a link, plain text, a Wi-Fi network, an email, a phone call, a text message or a contact card.",
     "Fill in the details. The code redraws as you type.",

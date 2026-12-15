@@ -94,4 +94,5 @@ console.log(`✔ Created src/tools/${slug}/ (draft). Next:
   1. Edit meta.json, body.html, logic.js and tool.js
   2. npm run dev  → http://localhost:8080/tools/${slug}/
   3. Add tests in tests/${slug}.test.mjs
-  4. Remove "status": "draft" from meta.json when it's ready for production`);
+  4. Add a line about it to src/categories/${category}.html, and draw its share picture: npm run share-images
+  5. Remove "status": "draft" from meta.json when it's ready for production`);

@@ -27,6 +27,11 @@
     "ai"
   ],
   "related": ["word-counter", "case-converter"],
+  "facts": [
+    ["Opens", "MP3, M4A, WAV, FLAC, OGG, MP4, MOV and WebM, up to 2 GB"],
+    ["Saves", "TXT, and SRT or VTT subtitles"],
+    ["First use", "Downloads a 40 or 75 MB AI model once, then works offline"]
+  ],
   "howTo": [
     "Choose an audio or video file, or drop it on the page. Voice memos, meeting recordings, lectures and phone videos all work.",
     "Pick <strong>Accurate</strong> for the best text or <strong>Fast</strong> for long recordings. The first time, your browser downloads the AI model and keeps it.",

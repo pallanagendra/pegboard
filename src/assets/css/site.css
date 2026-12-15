@@ -475,7 +475,7 @@ legend { padding: 0; font-weight: 650; font-size: 0.95rem; margin-bottom: 6px; }
 
 /* ---------- footer ---------- */
 .site-footer { background: var(--panel); border-top: 1px solid var(--line); padding: 40px 0 28px; font-size: 0.95rem; }
-.site-footer__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 28px 32px; }
+.site-footer__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 28px 24px; }
 .site-footer__about { grid-column: 1 / -1; }
 .site-footer__brand { font-weight: 800; font-stretch: 118%; font-size: 1.05rem; margin-bottom: 6px; }
 .site-footer__about p:not(.site-footer__brand) { color: var(--ink-2); max-width: 40ch; }
@@ -1065,3 +1065,37 @@ legend { padding: 0; font-weight: 650; font-size: 0.95rem; margin-bottom: 6px; }
 .pdf-view__page canvas { display: block; width: auto; max-width: 100%; max-height: 640px; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 2px 8px rgb(0 0 0 / 0.14); }
 .pdf-view__bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: var(--step--1); color: var(--ink-2); font-variant-numeric: tabular-nums; }
 @media (max-width: 520px) { .doc-file__password { padding-left: 4px; } }
+
+/* ---------- at a glance, focused pages and category pages ---------- */
+.facts { padding-block: 0 36px; }
+.facts h2, .browse h2 { font-size: var(--step-1); font-weight: 760; font-stretch: 110%; margin-bottom: 14px; }
+.facts dl { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px 32px; padding-top: 18px; border-top: 1px solid var(--line); }
+.facts dt { font-size: var(--step--1); font-weight: 700; color: var(--ink-2); }
+.facts dd { margin: 2px 0 0; max-width: 40ch; }
+
+.jobs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 22px 0 0; color: var(--ink-2); }
+.jobs .chip { text-decoration: none; }
+
+.prose ul { margin: 0 0 12px; padding-left: 1.2em; display: grid; gap: 6px; color: var(--ink-2); max-width: 66ch; }
+.prose--tool { padding-block: 28px 8px; max-width: var(--wrap); }
+.prose--tool > * { max-width: 760px; }
+.prose--category { max-width: var(--wrap); padding-block: 40px 72px; }
+.prose--category > * { max-width: 820px; }
+.prose .source { font-size: var(--step--1); margin-top: 10px; }
+.category-board { background: var(--board); border-bottom: 1px solid var(--line); padding-block: 36px 44px; }
+.page-category .page-head { border-bottom: 0; padding-bottom: 8px; }
+.page-category main { background: var(--panel); }
+
+.table-wrap--plain { max-height: none; margin: 4px 0 14px; background: var(--panel); }
+.plain-table { width: 100%; border-collapse: collapse; font-size: 0.97rem; }
+.plain-table th, .plain-table td { padding: 10px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+.plain-table thead th { background: var(--panel-2); color: var(--ink-2); font-size: var(--step--1); font-weight: 700; }
+.plain-table tbody th { font-weight: 650; }
+.plain-table tbody td { color: var(--ink-2); }
+.plain-table tbody tr:last-child > * { border-bottom: 0; }
+@media (max-width: 560px) { .plain-table th, .plain-table td { padding: 9px 10px; } .plain-table { font-size: 0.92rem; } }
+
+.browse { padding-block: 0 56px; }
+.browse__links { display: flex; flex-wrap: wrap; gap: 10px 24px; }
+.site-footer__heading a { color: inherit; text-decoration: none; }
+.site-footer__heading a:hover { text-decoration: underline; }

@@ -1,0 +1,53 @@
+{
+  "tool": "pdf-to-image",
+  "name": "PDF to PNG",
+  "title": "PDF to PNG: Sharp Pages at 300 DPI, Free, No Upload",
+  "description": "Save PDF pages as sharp PNG pictures at up to 300 DPI, in your browser. Good for diagrams, slides and text. Free, and the PDF is never uploaded.",
+  "summary": "Save PDF pages as PNG at 300 DPI, so text and thin lines stay sharp.",
+  "preset": {
+    "type": "image/png",
+    "dpi": "300"
+  },
+  "facts": [
+    [
+      "Opens",
+      "PDF files, including ones that need a password if you know it"
+    ],
+    [
+      "Saves",
+      "PNG (JPG and WebP are one click away); several pages come as a ZIP"
+    ],
+    [
+      "Resolution",
+      "72, 150 or 300 DPI"
+    ]
+  ],
+  "related": [
+    "pdf-to-image",
+    "split-pdf",
+    "image-converter"
+  ],
+  "howTo": [
+    "Choose a PDF, or drop it on the page. Its pages appear as small pictures.",
+    "Click the pages you want, or leave them all selected.",
+    "Keep 300 DPI for print and close-up detail, or drop to 150 for a web page. Then press <strong>Save pictures</strong>."
+  ],
+  "faq": [
+    {
+      "q": "Is PNG better than JPG for a PDF page?",
+      "a": "For text, diagrams, charts and slides, yes: PNG keeps every pixel, so letters and thin lines stay crisp. For pages that are mostly photos, JPG looks the same and is much smaller."
+    },
+    {
+      "q": "Will the PNG have a transparent background?",
+      "a": "No. Pages are drawn on white, as they’d be printed."
+    },
+    {
+      "q": "Why are the files so large?",
+      "a": "A Letter page at 300 DPI has more than 8 million pixels. At 150 DPI it has a quarter of that, which is plenty for a screen."
+    },
+    {
+      "q": "Is my PDF uploaded?",
+      "a": "No. Your own browser draws the pages, so the file never leaves your device."
+    }
+  ]
+}

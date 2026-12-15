@@ -1,0 +1,60 @@
+{
+  "tool": "passport-photo-maker",
+  "name": "US passport photo",
+  "title": "US Passport Photo: Crop to 2x2 Inches and Print, No Upload",
+  "description": "Crop your own photo to the US passport size, 2 × 2 inches, with guides for the head height and a 4 × 6 sheet to print. Never uploaded, free.",
+  "summary": "Crop your photo to 2 × 2 inches with head-size guides, and print it on a 4 × 6 sheet.",
+  "preset": {
+    "doc": "us-passport"
+  },
+  "facts": [
+    [
+      "Photo size",
+      "2 × 2 inches (51 × 51 mm)"
+    ],
+    [
+      "Head height",
+      "1 to 1⅜ inches (25 to 35 mm), chin to top of head"
+    ],
+    [
+      "Saves",
+      "A JPG of the photo, and 4 × 6 inch sheets with 2 or 4 copies"
+    ]
+  ],
+  "related": [
+    "passport-photo-maker",
+    "us-visa-photo",
+    "heic-to-jpg"
+  ],
+  "howTo": [
+    "Ask someone to take your photo from several feet away, in front of a plain white wall, with your glasses off.",
+    "Choose the photo here. Drag and zoom until your <strong>chin is on the lower line</strong> and the top of your head is in the shaded band.",
+    "Download the 4 × 6 sheet and have it printed on photo paper, then cut out one photo and measure it: 2 inches each way."
+  ],
+  "faq": [
+    {
+      "q": "Can I use this for renewing my passport online?",
+      "a": "You don’t need to. The State Department’s online form takes your original photo (JPG, PNG or HEIC, 54 KB to 10 MB) and lets you crop it there. This page is for printed photos that go with a paper form."
+    },
+    {
+      "q": "Can I take my own passport photo?",
+      "a": "Yes, a photo taken at home is fine if it meets the rules. Have someone else take it from several feet away, because a selfie taken up close distorts your face."
+    },
+    {
+      "q": "Can I smile?",
+      "a": "A neutral expression or a natural smile with your mouth closed is fine. Keep both eyes open."
+    },
+    {
+      "q": "Can I fix the background with an app?",
+      "a": "No. The State Department asks for the original, unedited photo and checks for digital changes. This tool only crops and resizes. Leave its touch-ups off, and retake the photo if the wall isn’t plain white or off-white."
+    },
+    {
+      "q": "How many photos do I need?",
+      "a": "One. The 4 × 6 sheet has spares in case you cut one badly."
+    },
+    {
+      "q": "Is this a government website?",
+      "a": "No. Pegboard is an independent free site and isn’t affiliated with the U.S. Department of State. It can’t promise your photo will be accepted."
+    }
+  ]
+}

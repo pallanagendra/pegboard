@@ -4,11 +4,16 @@
   "h1": "Image to PDF",
   "description": "Turn JPG, PNG, HEIC or WebP pictures into a PDF in your browser. Set the order, page size and margins. Free, and nothing is uploaded.",
   "summary": "Turn photos, scans and screenshots into one PDF, or one PDF each.",
-  "category": "files",
+  "category": "pdf",
   "order": 156,
   "vendor": ["pdf-lib-1.17.1.min.js"],
   "keywords": ["image to pdf", "jpg to pdf", "jpeg to pdf", "png to pdf", "heic to pdf", "photo to pdf", "picture to pdf", "convert images to pdf", "scan to pdf", "screenshot to pdf", "webp to pdf", "pdf"],
   "related": ["pdf-to-image", "merge-pdf", "heic-to-jpg", "image-compressor"],
+  "facts": [
+    ["Opens", "JPG, PNG, HEIC, WebP and other pictures"],
+    ["Saves", "One PDF with a page per picture, or one PDF each"],
+    ["Page sizes", "US Letter, A4, or the shape of the picture"]
+  ],
   "howTo": [
     "Choose your pictures, drop them on the page or paste a screenshot. JPG, PNG, WebP, GIF, BMP and iPhone HEIC photos all work.",
     "Put them in order with the arrows, or <strong>Sort A–Z</strong>. Each picture becomes one page.",

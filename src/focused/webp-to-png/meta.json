@@ -1,0 +1,62 @@
+{
+  "tool": "image-converter",
+  "name": "WebP to PNG",
+  "title": "WebP to PNG Converter: Keeps Transparency, No Upload",
+  "description": "Convert WebP images to PNG in your browser and keep see-through backgrounds. Up to 50 at once, free, and your pictures are never uploaded.",
+  "summary": "Turn WebP pictures from the web into PNG files any program opens, transparency included.",
+  "preset": {
+    "to": "image/png"
+  },
+  "swap": [
+    [
+      "Choose images or drop them here",
+      "Choose WebP images or drop them here"
+    ],
+    [
+      "PNG, JPG, WebP, HEIC, GIF, AVIF, BMP or SVG, up to 50 at once. You can also paste a picture with Ctrl+V.",
+      "Up to 50 at once. AVIF, HEIC, GIF, SVG and JPG work too. You can also paste a picture with Ctrl+V."
+    ]
+  ],
+  "facts": [
+    [
+      "Opens",
+      "WebP, plus AVIF, HEIC, GIF, SVG, BMP and JPG"
+    ],
+    [
+      "Saves",
+      "PNG with transparency (JPG and WebP are one click away)"
+    ],
+    [
+      "At once",
+      "Up to 50 pictures"
+    ]
+  ],
+  "related": [
+    "image-converter",
+    "image-compressor",
+    "background-remover"
+  ],
+  "howTo": [
+    "Choose your WebP files, drop them on the page, or paste a copied picture with Ctrl+V.",
+    "PNG is already chosen. Switch to JPG if it’s a photo and you want a smaller file.",
+    "Download each picture, or all of them as a ZIP."
+  ],
+  "faq": [
+    {
+      "q": "Does it keep a transparent background?",
+      "a": "Yes. PNG and WebP both store transparency, so a cut-out logo stays cut out."
+    },
+    {
+      "q": "Does converting to PNG improve the quality?",
+      "a": "No. It keeps exactly what the WebP has, without losing more. Detail the WebP already lost can’t come back."
+    },
+    {
+      "q": "Why is the PNG so much bigger?",
+      "a": "PNG stores every pixel exactly, while most WebP files are compressed with some loss. For a photo, JPG is a better choice if size matters."
+    },
+    {
+      "q": "Are my pictures uploaded?",
+      "a": "No. Your browser converts them on your own device."
+    }
+  ]
+}

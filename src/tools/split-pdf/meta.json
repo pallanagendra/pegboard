@@ -4,11 +4,16 @@
   "h1": "Split PDF",
   "description": "Split a PDF in your browser: pick pages to keep, cut it into ranges, or save every page as its own file. Free, and nothing is uploaded.",
   "summary": "Take pages out of a PDF, or cut it into several files, without uploading it.",
-  "category": "files",
+  "category": "pdf",
   "order": 185,
   "vendor": ["pdf-lib-1.17.1.min.js"],
   "keywords": ["split pdf", "pdf splitter", "separate pdf pages", "extract pdf pages", "cut pdf", "remove pages from pdf", "delete pdf pages", "divide pdf", "save one page of pdf", "pdf"],
   "related": ["merge-pdf", "pdf-to-image", "pdf-to-word", "image-to-pdf"],
+  "facts": [
+    ["Opens", "One PDF at a time, without a password"],
+    ["Saves", "One PDF, or several in a ZIP"],
+    ["Quality", "Unchanged: pages are copied as they are"]
+  ],
   "howTo": [
     "Choose a PDF or drop it on the page. Its pages appear as small pictures.",
     "Choose how to split it. <strong>Pick pages</strong> makes one new PDF from the pages you click. <strong>Ranges</strong> makes one file per range, for example <code>1-3, 4-6, 7-</code>. Or cut it every few pages, or save every page on its own.",

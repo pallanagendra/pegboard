@@ -4,7 +4,7 @@
   "h1": "Passport photo maker",
   "description": "Size your own photo for a US, UK, Indian or Australian passport or a Schengen visa, with 4x6 print sheets of up to 4 copies. Done on your device.",
   "summary": "Crop your own photo to the official size for six passports and visas, with 4 × 6 print sheets.",
-  "category": "files",
+  "category": "images",
   "order": 255,
   "keywords": [
     "passport",
@@ -42,6 +42,11 @@
     "image-resizer",
     "heic-to-jpg",
     "image-compressor"
+  ],
+  "facts": [
+    ["Documents", "US passport, US visa and DV lottery, India, UK, Australia, Schengen visa"],
+    ["Saves", "A JPG at the official size, and 4 × 6 inch print sheets"],
+    ["Changes your face or background", "Never"]
   ],
   "howTo": [
     "Take a photo against a plain, light wall, in even light. Ask someone else to take it from a few feet away rather than taking a selfie.",

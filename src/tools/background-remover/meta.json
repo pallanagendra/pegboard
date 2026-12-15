@@ -4,7 +4,7 @@
   "h1": "Remove background from image",
   "description": "Remove the background from a photo with AI that runs in your browser. Save a transparent PNG or put it on white or a color. Never uploaded.",
   "summary": "Cut out people, pets and products with AI that runs on your device, not a server.",
-  "category": "files",
+  "category": "images",
   "isolate": true,
   "order": 155,
   "keywords": [
@@ -24,6 +24,11 @@
     "photo editor"
   ],
   "related": ["image-resizer", "image-converter", "image-compressor"],
+  "facts": [
+    ["Opens", "JPG, PNG, HEIC and other photos, one at a time"],
+    ["Largest result", "6,000 pixels on the longest side"],
+    ["First use", "Downloads a 45 MB AI model once, then works offline"]
+  ],
   "howTo": [
     "Choose a photo, drop it on the page or paste it. The first time, your browser downloads the 45 MB AI model and keeps it, so later photos start straight away.",
     "Wait a moment while the AI finds the subject. It runs on your device: on your graphics card in recent Chrome and Edge, otherwise on the processor.",

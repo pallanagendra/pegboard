@@ -1,6 +1,6 @@
 {
   "name": "pegboard",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "private": true,
   "description": "A collection of small, private, browser-only web tools.",
   "type": "module",
@@ -14,6 +14,7 @@
     "check": "node scripts/check.mjs",
     "test": "node --test",
     "verify": "npm run build && npm run check && npm test",
-    "new-tool": "node scripts/new-tool.mjs"
+    "new-tool": "node scripts/new-tool.mjs",
+    "share-images": "node scripts/share-images.mjs"
   }
 }

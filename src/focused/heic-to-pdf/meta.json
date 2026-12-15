@@ -1,0 +1,66 @@
+{
+  "tool": "image-to-pdf",
+  "name": "HEIC to PDF",
+  "title": "HEIC to PDF: Turn iPhone Photos into One PDF, No Upload",
+  "description": "Turn iPhone HEIC photos into a PDF in your browser, one photo per page, right way up. Free, with no upload and no app to install.",
+  "summary": "Put iPhone photos of a document or receipt into one PDF, without converting them first.",
+  "preset": {
+    "margin": "18"
+  },
+  "swap": [
+    [
+      "Choose pictures or drop them here",
+      "Choose HEIC photos or drop them here"
+    ],
+    [
+      "JPG, PNG, HEIC, WebP and more. You can also paste a screenshot.",
+      "Straight from an iPhone or iPad. You can mix in JPG and PNG pictures too."
+    ],
+    [
+      "value=\"pictures.pdf\"",
+      "value=\"photos.pdf\""
+    ]
+  ],
+  "facts": [
+    [
+      "Opens",
+      "HEIC and HEIF, plus JPG, PNG, WebP and other pictures"
+    ],
+    [
+      "Saves",
+      "One PDF with a page per photo, or a separate PDF for each"
+    ],
+    [
+      "Page sizes",
+      "US Letter, A4, or the exact shape of the photo"
+    ]
+  ],
+  "related": [
+    "image-to-pdf",
+    "heic-to-jpg",
+    "merge-pdf"
+  ],
+  "howTo": [
+    "Choose your photos. On an iPhone, tap the box and pick them from your photo library; on a computer, drop the .heic files on the page.",
+    "Put them in order with the arrows. The first photo becomes page 1.",
+    "Pick the paper size, then press <strong>Make PDF</strong>."
+  ],
+  "faq": [
+    {
+      "q": "Do I have to convert HEIC to JPG first?",
+      "a": "No. The photos are opened as they are and go straight into the PDF."
+    },
+    {
+      "q": "Will sideways photos come out the right way up?",
+      "a": "Yes. A phone saves which way it was held, and the page follows that. Wide photos get a landscape page unless you choose one direction for all."
+    },
+    {
+      "q": "The PDF is too big to email. What can I do?",
+      "a": "Set <strong>Picture quality</strong> to <strong>Smaller file</strong> and make it again. The photos are reduced to 2,000 pixels on the longest side, which still reads well for documents and receipts."
+    },
+    {
+      "q": "Are my photos uploaded?",
+      "a": "No. They’re opened and turned into a PDF on your own device. Location and camera details are left out of the PDF."
+    }
+  ]
+}

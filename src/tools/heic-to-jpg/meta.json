@@ -7,7 +7,7 @@
   "category": "files",
   "order": 160,
   "keywords": ["heic to jpg", "heic to jpeg", "heic converter", "convert heic", "heic to png", "heif to jpg", "iphone photo to jpg", "open heic", "heic file", "heic viewer", "heic to webp", "apple photos"],
-  "related": ["image-converter", "image-compressor", "image-resizer"],
+  "related": ["image-converter", "image-compressor", "image-resizer", "image-to-pdf"],
   "howTo": [
     "Choose your HEIC photos or drop them on the page. On a phone, pick them from your photo library.",
     "Choose JPG (the safest choice), PNG or WebP, the quality and, if you like, a smaller size for email or the web.",

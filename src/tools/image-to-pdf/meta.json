@@ -1,0 +1,23 @@
+{
+  "name": "Image to PDF",
+  "title": "JPG to PDF: Turn Images into a PDF Free, No Upload",
+  "h1": "Image to PDF",
+  "description": "Turn JPG, PNG, HEIC or WebP pictures into a PDF in your browser. Set the order, page size and margins. Free, and nothing is uploaded.",
+  "summary": "Turn photos, scans and screenshots into one PDF, or one PDF each.",
+  "category": "files",
+  "order": 156,
+  "vendor": ["pdf-lib-1.17.1.min.js"],
+  "keywords": ["image to pdf", "jpg to pdf", "jpeg to pdf", "png to pdf", "heic to pdf", "photo to pdf", "picture to pdf", "convert images to pdf", "scan to pdf", "screenshot to pdf", "webp to pdf", "pdf"],
+  "related": ["pdf-to-image", "merge-pdf", "heic-to-jpg", "image-compressor"],
+  "howTo": [
+    "Choose your pictures, drop them on the page or paste a screenshot. JPG, PNG, WebP, GIF, BMP and iPhone HEIC photos all work.",
+    "Put them in order with the arrows, or <strong>Sort A–Z</strong>. Each picture becomes one page.",
+    "Choose the paper size and margin, then press <strong>Make PDF</strong>."
+  ],
+  "faq": [
+    { "q": "Are my photos uploaded?", "a": "No. The PDF is put together inside your browser, so your photos and scans never leave your device." },
+    { "q": "Does the PDF keep the full photo quality?", "a": "With <strong>Full quality</strong>, upright JPG photos go into the PDF unchanged, and other pictures are stored at their full size. Choose <strong>Smaller file</strong> if the PDF has to fit in an email." },
+    { "q": "Is the photo’s location kept in the PDF?", "a": "No. Camera details and GPS location are left out of every picture that goes into the PDF." },
+    { "q": "Which paper size should I choose?", "a": "US Letter or A4 if you’ll print it. <strong>Same as the picture</strong> gives each page the exact shape of its picture with no white border, which suits reading on a screen." }
+  ]
+}

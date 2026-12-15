@@ -3,7 +3,7 @@ export default {
   name: 'Pegboard',
   tagline: 'Small web tools that do one job well.',
   description:
-    'Free browser tools: QR codes, barcodes, HEIC to JPG, merge PDF, percentage and loan calculators, password generator and more. Nothing is uploaded.',
+    'Free browser tools: PDF to Word, Word to PDF, merge and split PDF, JPG to PDF, HEIC to JPG, QR codes, calculators and more. Nothing is uploaded.',
 
   // Public URL per environment, used for canonical links and the sitemap.
   // Leave these empty: set the SITE_URL variable on each GitHub Environment instead

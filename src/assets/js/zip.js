@@ -1,5 +1,5 @@
-// A small ZIP writer (no compression — images are already compressed), so "Download all"
-// needs no third-party library. Works in browsers and in Node.
+// A small ZIP writer, so "Download all" needs no third-party library. Files go in as they are (images and PDFs
+// are already compressed); deflateEntries() packs the ones that aren't. Works in browsers and in Node.
 
 const CRC_TABLE = (() => {
   const table = new Uint32Array(256);
@@ -27,7 +27,7 @@ function dosDateTime(date) {
 }
 
 /**
- * entries: [{ name: string, data: Uint8Array, date?: Date }]
+ * entries: [{ name: string, data: Uint8Array, date?: Date, packed?: Uint8Array }]
  * Returns the ZIP file as a Uint8Array.
  */
 export function createZip(entries) {
@@ -38,20 +38,22 @@ export function createZip(entries) {
 
   for (const entry of entries) {
     const name = encoder.encode(entry.name);
-    const data = entry.data;
-    const crc = crc32(data);
+    const full = entry.data;
+    const data = entry.packed || full;
+    const method = entry.packed ? 8 : 0; // deflated or stored
+    const crc = crc32(full);
     const { time, date } = dosDateTime(entry.date);
 
     const local = new DataView(new ArrayBuffer(30));
     local.setUint32(0, 0x04034b50, true); // local file header signature
     local.setUint16(4, 20, true); // version needed
     local.setUint16(6, 0x0800, true); // flags: names are UTF-8
-    local.setUint16(8, 0, true); // method: stored
+    local.setUint16(8, method, true);
     local.setUint16(10, time, true);
     local.setUint16(12, date, true);
     local.setUint32(14, crc, true);
     local.setUint32(18, data.length, true);
-    local.setUint32(22, data.length, true);
+    local.setUint32(22, full.length, true);
     local.setUint16(26, name.length, true);
     local.setUint16(28, 0, true);
     parts.push(new Uint8Array(local.buffer), name, data);
@@ -61,12 +63,12 @@ export function createZip(entries) {
     dir.setUint16(4, 20, true); // version made by
     dir.setUint16(6, 20, true); // version needed
     dir.setUint16(8, 0x0800, true);
-    dir.setUint16(10, 0, true);
+    dir.setUint16(10, method, true);
     dir.setUint16(12, time, true);
     dir.setUint16(14, date, true);
     dir.setUint32(16, crc, true);
     dir.setUint32(20, data.length, true);
-    dir.setUint32(24, data.length, true);
+    dir.setUint32(24, full.length, true);
     dir.setUint16(28, name.length, true);
     dir.setUint16(30, 0, true); // extra length
     dir.setUint16(32, 0, true); // comment length
@@ -95,4 +97,21 @@ export function createZip(entries) {
     pos += p.length;
   }
   return out;
+}
+
+/** Compress the entries where it helps. Leaves them as they are in browsers without CompressionStream. */
+export async function deflateEntries(entries) {
+  if (typeof CompressionStream === 'undefined') return entries;
+  return Promise.all(
+    entries.map(async (entry) => {
+      if (entry.data.length < 200 || /\.(png|jpe?g|webp|zip|pdf)$/i.test(entry.name)) return entry;
+      try {
+        const stream = new Blob([entry.data]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+        const packed = new Uint8Array(await new Response(stream).arrayBuffer());
+        return packed.length < entry.data.length ? { ...entry, packed } : entry;
+      } catch {
+        return entry; // some older browsers know gzip but not raw deflate
+      }
+    }),
+  );
 }

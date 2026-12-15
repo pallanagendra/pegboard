@@ -1,0 +1,58 @@
+      <div class="workspace workspace--wide-input">
+        <section class="panel" aria-labelledby="pi-file-title">
+          <div class="panel__head">
+            <h2 class="panel__title" id="pi-file-title">Your PDF</h2>
+            <div class="actions" data-pick-actions hidden>
+              <button type="button" class="button button--quiet button--small" data-select="all">Select all</button>
+              <button type="button" class="button button--quiet button--small" data-select="none">Select none</button>
+            </div>
+          </div>
+          <label class="dropzone" data-dropzone>
+            <input type="file" class="visually-hidden" accept="application/pdf,.pdf" data-file-input>
+            <svg class="dropzone__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+            <span class="dropzone__title" data-dropzone-title>Choose a PDF or drop it here</span>
+            <span class="dropzone__hint">One file at a time. Its pages appear below.</span>
+          </label>
+          <form class="inline-fields" data-password-form hidden>
+            <div class="field">
+              <label for="pi-password" data-password-label>This PDF needs a password</label>
+              <input class="input" id="pi-password" type="password" autocomplete="off" data-password>
+            </div>
+            <button type="submit" class="button">Open</button>
+          </form>
+          <p class="pdf-current" data-current hidden></p>
+          <ol class="page-grid" data-grid aria-label="Pages" hidden></ol>
+          <div class="files-empty" data-empty>
+            <p>Pages are drawn on this device. The PDF is never uploaded.</p>
+            <button type="button" class="button button--small" data-sample>Try a sample PDF</button>
+          </div>
+        </section>
+
+        <form class="panel workspace__sticky" data-form novalidate aria-labelledby="pi-out-title">
+          <h2 class="panel__title" id="pi-out-title">Pictures</h2>
+          <div class="field">
+            <span class="field__label" id="pi-format-label">Format</span>
+            <div class="segmented segmented--fill" role="radiogroup" aria-labelledby="pi-format-label">
+              <input type="radio" id="pi-jpg" name="type" value="image/jpeg" checked><label for="pi-jpg">JPG</label>
+              <input type="radio" id="pi-png" name="type" value="image/png"><label for="pi-png">PNG</label>
+              <input type="radio" id="pi-webp" name="type" value="image/webp"><label for="pi-webp">WebP</label>
+            </div>
+          </div>
+          <div class="field">
+            <label for="pi-dpi">Resolution</label>
+            <select class="select" id="pi-dpi" name="dpi">
+              <option value="72">72 DPI, small preview</option>
+              <option value="150" selected>150 DPI, good for screens</option>
+              <option value="300">300 DPI, for printing</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="pi-pages">Pages</label>
+            <input class="input" id="pi-pages" name="pages" placeholder="All pages, or 1-3, 5" autocomplete="off" spellcheck="false">
+          </div>
+          <p class="merge-total" data-total>Add a PDF to begin.</p>
+          <button type="submit" class="button button--primary button--big button--wide" data-go disabled>Save pictures</button>
+          <p class="message mt-0" data-status hidden aria-live="polite"></p>
+          <button type="button" class="button button--small" data-again hidden>Download again</button>
+        </form>
+      </div>

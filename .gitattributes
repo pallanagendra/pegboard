@@ -8,3 +8,8 @@
 *.mp3 binary
 *.wav binary
 *.bin binary
+*.ttf binary
+*.pfb binary
+*.bcmap binary
+*.icc binary
+*.docx binary

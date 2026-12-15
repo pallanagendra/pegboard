@@ -1,0 +1,70 @@
+      <div class="workspace workspace--wide-input">
+        <section class="panel" aria-labelledby="ip-files-title">
+          <div class="panel__head">
+            <h2 class="panel__title" id="ip-files-title">Pictures</h2>
+            <div class="actions" data-list-actions hidden>
+              <button type="button" class="button button--quiet button--small" data-sort>Sort A–Z</button>
+              <button type="button" class="button button--quiet button--small" data-reverse>Reverse</button>
+              <button type="button" class="button button--quiet button--small" data-clear>Clear all</button>
+            </div>
+          </div>
+          <label class="dropzone" data-dropzone>
+            <input type="file" class="visually-hidden" accept="image/*,.heic,.heif" multiple data-file-input>
+            <svg class="dropzone__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+            <span class="dropzone__title">Choose pictures or drop them here</span>
+            <span class="dropzone__hint">JPG, PNG, HEIC, WebP and more. You can also paste a screenshot.</span>
+          </label>
+          <ol class="pdf-list" data-list aria-label="Pictures in page order"></ol>
+          <div class="files-empty" data-empty>
+            <p>The PDF is made on this device. Your pictures are never uploaded.</p>
+            <button type="button" class="button button--small" data-sample>Try two sample pictures</button>
+          </div>
+        </section>
+
+        <form class="panel workspace__sticky" data-form novalidate aria-labelledby="ip-out-title">
+          <h2 class="panel__title" id="ip-out-title">Your PDF</h2>
+          <div class="page-preview" data-preview hidden aria-hidden="true"><div class="page-preview__sheet" data-sheet><img alt="" data-sheet-img></div></div>
+          <p class="merge-total" data-total>Add pictures to begin.</p>
+          <div class="field-row">
+            <div class="field">
+              <label for="ip-size">Page size</label>
+              <select class="select" id="ip-size" name="size">
+                <option value="letter">US Letter</option>
+                <option value="a4">A4</option>
+                <option value="image">Same as the picture</option>
+              </select>
+            </div>
+            <div class="field" data-paper-only>
+              <label for="ip-margin">Margin</label>
+              <select class="select" id="ip-margin" name="margin">
+                <option value="36">Normal</option>
+                <option value="18">Small</option>
+                <option value="0">None</option>
+              </select>
+            </div>
+            <div class="field" data-paper-only>
+              <label for="ip-turn">Page direction</label>
+              <select class="select" id="ip-turn" name="orientation">
+                <option value="auto">Match each picture</option>
+                <option value="portrait">Portrait</option>
+                <option value="landscape">Landscape</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ip-quality">Picture quality</label>
+              <select class="select" id="ip-quality" name="quality">
+                <option value="full">Full quality</option>
+                <option value="small">Smaller file</option>
+              </select>
+            </div>
+          </div>
+          <label class="check" data-separate hidden><input type="checkbox" name="separate"><span>Make a separate PDF for each picture<small>Downloaded together as a ZIP</small></span></label>
+          <div class="field" data-name-field>
+            <label for="ip-name">File name</label>
+            <input class="input" id="ip-name" name="filename" value="pictures.pdf" autocomplete="off" spellcheck="false">
+          </div>
+          <button type="submit" class="button button--primary button--big button--wide" data-go disabled>Make PDF</button>
+          <p class="message mt-0" data-status hidden aria-live="polite"></p>
+          <button type="button" class="button button--small" data-again hidden>Download again</button>
+        </form>
+      </div>

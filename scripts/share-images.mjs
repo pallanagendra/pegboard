@@ -47,6 +47,8 @@ for (const [key, page] of Object.entries(config.categoryPages)) {
 const mixed = Object.keys(config.categoryPages).map((key) => tools.find((t) => t.category === key)?.icon).filter(Boolean);
 cards.push({ file: 'home', title: 'Small web tools that do one job well', text: 'PDF and Word converters, photo tools, QR codes, calculators and more.', icons: mixed });
 
+if (config.maker.name && config.maker.email) cards.push({ file: 'custom-tools', title: 'Custom tools for your company', text: `Built by ${config.maker.name}, the maker of Pegboard.`, icons: mixed.slice(1, 6) });
+
 const wanted = cards.filter((c) => (only.length ? only.includes(c.file) : all || !existsSync(path.join(IMG, 'share', `${c.file}.png`))));
 
 // ---------------------------------------------------------------- drawing

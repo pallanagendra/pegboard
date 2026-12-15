@@ -97,7 +97,7 @@ What changes per environment:
 - **At a glance:** `facts` in a tool's `meta.json`, as `[label, text]` pairs. Price, privacy and the date are added by the build.
 - **Dates** come from each page's last Git commit, so the sitemap only shows a new date when a page changed. The deploy job fetches the history for this.
 - **Share pictures:** after adding a tool or page, run `npm run share-images` and commit the result. A test fails if one is missing.
-- **Who makes it:** fill in `maker` and `codeUrl` in `site.config.mjs` to show them on the About page and in the structured data.
+- **Who makes it:** `maker` in `site.config.mjs` puts a name on the About page, in the footer and in the structured data. With an `email` there, the site also gets `/custom-tools/` (`src/pages/custom-tools.html`), where companies can ask for a tool of their own, and a line pointing to it on tool pages. Everyday tools (`noHireLine`) and tools with `"hire": false` don’t show the line. `maker.url` and `codeUrl` are empty on purpose: fill them in when NexWave’s site and the code should be linked.
 
 ## Usage counts and errors
 

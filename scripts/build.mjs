@@ -190,6 +190,7 @@ async function loadFocused(tools) {
       category: tool.category,
       vendor: tool.vendor,
       isolate: tool.isolate,
+      hire: tool.hire,
       draft: tool.draft,
       order: tool.order,
       icon: tool.icon,
@@ -256,11 +257,30 @@ function toolMenu(tools, root) {
 }
 
 /** Who makes the site, for the About page. Empty until site.config.mjs names someone. */
-function makerHtml() {
+function makerHtml(root) {
   const { maker, codeUrl } = config;
   const by = maker.name ? `${esc(config.name)} is made by ${maker.url ? `<a href="${esc(maker.url)}">${esc(maker.name)}</a>` : esc(maker.name)}.` : '';
+  const hire = hasHirePage ? `It also <a href="${link(root, 'custom-tools/')}">builds custom tools for companies</a>.` : '';
   const code = codeUrl ? `Anyone can read its <a href="${esc(codeUrl)}">source code on GitHub</a>, report a problem or suggest a tool there.` : '';
-  return by || code ? `<h2 id="maker">Who makes it</h2>\n      <p>${[by, code].filter(Boolean).join(' ')}</p>` : '';
+  return by || code ? `<h2 id="maker">Who makes it</h2>\n      <p>${[by, hire, code].filter(Boolean).join(' ')}</p>` : '';
+}
+
+/** The page where companies can ask for a tool of their own exists once there's an address to write to. */
+const hasHirePage = Boolean(config.maker.name && config.maker.email);
+
+/** One line under a tool, pointing companies to that page. */
+function hireHtml(tool, root) {
+  if (!hasHirePage || tool.hire === false || config.noHireLine.includes(tool.category)) return '';
+  return `<aside class="wrap hire" aria-label="Custom tools"><p><strong>Need a tool like this for your company?</strong> ${esc(config.maker.name)} makes ${esc(config.name)}, and builds custom ones too.</p><a class="button" href="${link(root, 'custom-tools/')}">See what’s possible</a></aside>`;
+}
+
+/** "Suggest a tool" on the About page: needs somewhere to send the suggestion. */
+function suggestHtml() {
+  const { email } = config.maker;
+  if (!email) return '';
+  // email_off: keep Cloudflare from hiding the address behind a script
+  return `<h2 id="suggest">Suggest a tool or report a problem</h2>
+      <p>Missing something you use every week, or found something that doesn’t work? Write to <!--email_off--><a href="mailto:${esc(email)}?subject=Pegboard">${esc(email)}</a><!--/email_off-->.</p>`;
 }
 
 function baseVars(outFile, tools) {
@@ -269,6 +289,10 @@ function baseVars(outFile, tools) {
     root,
     home: link(root, ''),
     aboutHref: link(root, 'about/'),
+    makerName: esc(config.maker.name),
+    makerEmail: esc(config.maker.email),
+    madeBy: config.maker.name ? ` Made by ${esc(config.maker.name)}.` : '',
+    hireLink: hasHirePage ? `<a href="${link(root, 'custom-tools/')}">Custom tools for companies</a>` : '',
     siteName: esc(config.name),
     tagline: esc(config.tagline),
     owner: esc(config.owner),
@@ -429,7 +453,8 @@ ${toolBody}
       </div>
     </section>` : ''}
     ${factsHtml(tool, updated)}
-    ${related.length ? `<section class="wrap related"><h2>Related tools</h2><ul class="tag-grid tag-grid--compact">${related.map((t) => tagCard(t, root)).join('')}</ul></section>` : ''}`;
+    ${related.length ? `<section class="wrap related"><h2>Related tools</h2><ul class="tag-grid tag-grid--compact">${related.map((t) => tagCard(t, root)).join('')}</ul></section>` : ''}
+    ${hireHtml(tool, root)}`;
 
     const vendorScripts = (tool.vendor || [])
       .map((file) => `  <script src="${root}assets/vendor/${file}" defer></script>`)
@@ -590,9 +615,10 @@ ${render(await readText(path.join(ROOT, source)), { ...vars }, source)}
   // ---- simple pages
   for (const [name, outFile, title, description] of [
     ['about', 'about/index.html', `About and privacy | ${config.name}`, `What ${config.name} is, how its tools work without uploading your files, how to check that yourself, and what the site counts.`],
+    ...(hasHirePage ? [['custom-tools', 'custom-tools/index.html', `Custom Web Tools for Your Company, by ${config.maker.name} | ${config.name}`, `${config.maker.name}, the maker of ${config.name}, builds custom web tools for businesses: PDF data, labels, calculators and file conversion, with nothing to install.`]] : []),
     ['404', '404.html', `Page not found | ${config.name}`, 'This page does not exist.'],
   ]) {
-    const vars = { ...baseVars(outFile, tools), ...seoVars(name === 'about' ? 'about/' : '', 'home') };
+    const vars = { ...baseVars(outFile, tools), ...seoVars(name === '404' ? '' : `${name}/`, name === 'custom-tools' ? name : 'home') };
     if (name === '404') {
       vars.canonicalTag = '';
       vars.ogUrl = '';
@@ -601,12 +627,15 @@ ${render(await readText(path.join(ROOT, source)), { ...vars }, source)}
     }
     const body = render(
       await readText(path.join(SRC, `pages/${name}.html`)),
-      { ...vars, maker: makerHtml(), toolGrid: tools.slice(0, 6).map((t) => tagCard(t, vars.root)).join('\n') },
+      { ...vars, maker: makerHtml(vars.root), suggest: suggestHtml(), toolGrid: tools.slice(0, 6).map((t) => tagCard(t, vars.root)).join('\n') },
       `src/pages/${name}.html`,
     );
-    const html = render(layout, { ...vars, pageTitle: esc(title), description: esc(description), content: body, bodyClass: `page-${name}` }, 'src/layout.html');
+    const ld = name === 'custom-tools'
+      ? [{ '@context': 'https://schema.org', '@type': 'Service', name: 'Custom web tools for companies', description, provider: { '@type': 'Organization', name: config.maker.name, ...(config.maker.url ? { url: config.maker.url } : {}) }, ...(siteUrl ? { url: absoluteUrl('custom-tools/') } : {}) }, ...breadcrumbLd([['All tools', ''], ['Custom tools', 'custom-tools/']])]
+      : [];
+    const html = render(layout, { ...vars, pageTitle: esc(title), description: esc(description), content: body, bodyClass: name === 'custom-tools' ? 'page-category' : `page-${name}`, jsonLd: ld.map(jsonLd).join('\n  ') }, 'src/layout.html');
     await writeOut(outFile, html);
-    if (name === 'about') pages.push({ target: 'about/', priority: '0.3', updated: lastChanged('src/pages/about.html') });
+    if (name !== '404') pages.push({ target: `${name}/`, priority: name === 'about' ? '0.3' : '0.5', updated: lastChanged(`src/pages/${name}.html`) });
   }
 
   // ---- private usage page: never indexed, not linked or in the sitemap; the numbers need the stats key

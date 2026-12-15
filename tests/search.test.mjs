@@ -39,7 +39,7 @@ test('search: titles and descriptions fit in results, and none are used twice', 
 });
 
 test('search: every page has a picture for shared links', () => {
-  const names = ['home', ...tools.keys(), ...focused.keys(), ...Object.values(config.categoryPages).map((p) => p.slug)];
+  const names = ['home', ...tools.keys(), ...focused.keys(), ...Object.values(config.categoryPages).map((p) => p.slug), ...(config.maker.email ? ['custom-tools'] : [])];
   assert.deepEqual(names.filter((n) => !shared(n)), [], 'run: npm run share-images');
 });
 
@@ -74,6 +74,18 @@ test('search: passport pages quote the sizes the tool really uses', () => {
   assert.ok(page('india-passport-photo').includes(`${india.head.min * 100}% to ${india.head.max * 100}%`));
   const schengen = DOCS['schengen-visa'];
   assert.ok(page('schengen-visa-photo').includes(`${Math.round(schengen.head.min * 45)} to ${Math.round(schengen.head.max * 45)} mm`));
+});
+
+test('maker: the contact details work together, and nothing points at a code page by accident', () => {
+  const { name, url, email } = config.maker;
+  assert.ok(!email || name, 'an address needs a name to go with it');
+  if (email) assert.match(email, /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/);
+  if (url) assert.match(url, /^https:\/\//);
+  for (const key of config.noHireLine) assert.ok(config.categories[key], `unknown category ${key}`);
+  const page = read('pages/custom-tools.html');
+  assert.ok(page.includes('mailto:{{makerEmail}}') && page.includes('email_off'), 'the address must stay readable when Cloudflare hides addresses');
+  assert.ok(page.includes('not a list of past projects'), 'examples must not read as client work');
+  if (!config.codeUrl) for (const p of ['pages/about.html', 'pages/index.html', 'pages/custom-tools.html', 'layout.html']) assert.ok(!/code page|github\.com\/pallanagendra/i.test(read(p)), `${p} mentions the code page`);
 });
 
 test('indexnow: the key is valid, and only new, changed and removed pages are sent', () => {

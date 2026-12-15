@@ -47,7 +47,6 @@ When people ask an assistant to recommend something, it mostly repeats what othe
 
 | Where | What to do |
 |---|---|
-| **GitHub** | On the repository page, click the cog next to **About**: add a description, `https://pegboard.page`, and topics such as `pdf-converter`, `privacy`, `browser-tools`, `heic` |
 | **AlternativeTo** | Add Pegboard, and list it as an alternative to Smallpdf, iLovePDF and CloudConvert |
 | **Product Hunt** | One launch. Lead with PDF to Word, since most converters upload the file |
 | **Show HN (Hacker News)** | Post once, in your own words. Its rules ban AI-written posts and comments, so use the facts below, not a draft |
@@ -59,7 +58,7 @@ Don't buy links, reviews or mentions. Google says seeking fake mentions doesn't 
 
 **Facts you can use anywhere (all true on 15 December 2026)**
 
-- 34 free tools, with no account and no ads.
+- 34 free tools, with no account and no ad networks.
 - Files are processed in the browser. Convert a file, switch off your Wi-Fi, convert it again: it still works.
 - PDF to Word rebuilds headings, lists, tables and columns as an editable document.
 - Word to PDF uses fonts with the same letter widths as Calibri, Cambria, Arial, Times New Roman and Courier New, so lines break where they do in Word.
@@ -68,7 +67,7 @@ Don't buy links, reviews or mentions. Google says seeking fake mentions doesn't 
 
 **Listing text for AlternativeTo or Product Hunt**
 
-> Pegboard is a set of 34 free web tools that work inside your browser. Convert PDF to Word and back, merge and split PDFs, turn iPhone HEIC photos into JPG, compress images to an exact size, make QR codes that never expire, and more. Your files aren't uploaded: the page does the work on your own device. No account and no ads.
+> Pegboard is a set of 34 free web tools that work inside your browser. Convert PDF to Word and back, merge and split PDFs, turn iPhone HEIC photos into JPG, compress images to an exact size, make QR codes that never expire, and more. Your files aren't uploaded: the page does the work on your own device. No account needed.
 
 ### 5. Check once a month (15 minutes)
 

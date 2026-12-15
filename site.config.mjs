@@ -22,9 +22,14 @@ export default {
   // production release (scripts/indexnow.mjs). The key isn't a secret: the site serves it as /<key>.txt.
   indexNowKey: '32380f3ce0bd358bb44a58b4ea626839',
 
-  // Who makes the site and where its code is. Both are optional and show up on the About page and in the
-  // structured data only when filled in, e.g. maker: { name: 'Example Ltd', url: 'https://example.com' }.
-  maker: { name: '', url: '' },
+  // Who makes the site. The name is shown on the About page, in the footer and in the structured data.
+  // With an email address there's also a /custom-tools/ page for companies that want a tool of their own, and
+  // a line pointing to it on tool pages. `url` links the name to the company's website: it's empty until the
+  // contact page there works.
+  maker: { name: 'NexWave Solutions', url: '', email: 'support@nexwavesolutions.net' },
+  // Categories without that line, because few people use them for work. A tool can opt out too: "hire": false.
+  noHireLine: ['everyday'],
+  // Where the code is. Not shown anywhere while it's empty.
   codeUrl: '',
 
   // Tool categories, in display order (most searched first). Each tool's meta.json picks one of these keys.

@@ -85,14 +85,15 @@
       <div class="site-footer__grid">
         <div class="site-footer__about">
           <p class="site-footer__brand">{{siteName}}</p>
-          <p>{{tagline}} Everything runs in your browser — your text, photos and files never leave your device.</p>
+          <p>{{tagline}} Everything runs in your browser — your text, photos and files never leave your device.{{madeBy}}</p>
         </div>
 {{footerToolLists}}
       </div>
-      <p class="site-footer__disclaimer">Free tools, provided as is. Check results before you rely on them. {{siteName}} isn’t affiliated with any government, agency or company named on this site. <a href="{{aboutHref}}#disclaimer">Disclaimer</a></p>
+      <p class="site-footer__disclaimer">Free tools, provided as is. Check results before you rely on them. {{siteName}} isn’t affiliated with any government, agency or product named on this site. <a href="{{aboutHref}}#disclaimer">Disclaimer</a></p>
       <div class="site-footer__meta">
         <span>© {{year}} {{owner}}</span>
         <a href="{{aboutHref}}">About and privacy</a>
+        {{hireLink}}
         <span title="Built {{buildTime}} from commit {{buildSha}}">Version {{version}}, build {{buildShaShort}}</span>
       </div>
     </div>

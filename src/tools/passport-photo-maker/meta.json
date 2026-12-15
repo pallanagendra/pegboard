@@ -6,6 +6,7 @@
   "summary": "Crop your own photo to the official size for six passports and visas, with 4 × 6 print sheets.",
   "category": "images",
   "order": 255,
+  "hire": false,
   "keywords": [
     "passport",
     "passport photo",

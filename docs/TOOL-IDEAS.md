@@ -21,6 +21,7 @@ Effort: **S** = an evening, **M** = a weekend.
 | 0.7.0 | Usage counts per tool (opened, used, downloaded, copied, with the option picked) and error reports, stored as daily totals in Cloudflare D1; private `/stats/` page; About page says exactly what's sent |
 | 0.8.0 | Image to PDF, PDF to Word, Word to PDF, PDF to image, Split PDF |
 | 0.9.0 | Getting found: seven category pages, nine focused pages, facts on every tool, share pictures, IndexNow, real sitemap dates. See [VISIBILITY.md](VISIBILITY.md) |
+| 0.9.1 | Made by NexWave Solutions: `/custom-tools/` page for companies, a line pointing to it on work-related tools, and a contact address |
 
 Still to build: margin calculator, salary to hourly, meta description checker, and the PDF follow-ups below.
 
@@ -140,6 +141,17 @@ Often worth more than a new tool, because the page already ranks.
 - **Word counter:** readability score, the case converter as a toolbar, "find long sentences".
 - **iFrame generator:** presets for Google Maps, Google Forms and Calendly; focused pages for YouTube and Vimeo embeds.
 - **URL decoder:** edit query parameters and rebuild the URL; strip tracking parameters in one click; a focused "UTM decoder" page.
+
+## Income (December 2026)
+
+In this order:
+
+1. **Client work for NexWave Solutions** (0.9.1): the `/custom-tools/` page. Emails from it have the subject "Custom tool (from Pegboard)", so count those.
+2. **Bulk label maker** (M): a spreadsheet in, sheets of barcodes or QR codes out. Launch it free, and charge for large batches if `/stats/` shows people using it. BulkBarcode charges $13 to $28 a month for this. The paid part needs a private repository.
+3. **Affiliate links where they fit,** such as a password manager on the password generator, clearly labelled.
+4. **Ads last.** EthicalAds needs 50,000 pageviews a month and pays about $2.50 per 1,000. Google ads would need a consent banner in Europe, put ads near download buttons, and Cloudflare may block AI assistants on pages that carry ads.
+
+The passport photo tool stays free: charging would mean refunds when a photo is refused.
 
 ## Growth playbook
 

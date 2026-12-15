@@ -1,0 +1,40 @@
+      <div class="workspace">
+        <section class="panel" aria-labelledby="wp-files-title">
+          <div class="panel__head">
+            <h2 class="panel__title" id="wp-files-title">Word documents</h2>
+          </div>
+          <label class="dropzone" data-dropzone>
+            <input type="file" class="visually-hidden" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple data-file-input>
+            <svg class="dropzone__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+            <span class="dropzone__title">Choose Word files or drop them here</span>
+            <span class="dropzone__hint">DOCX files from Word, Google Docs, LibreOffice or Pages</span>
+          </label>
+          <ol class="files doc-files" data-files aria-label="Documents" hidden></ol>
+          <div class="batch-bar" data-bar hidden>
+            <span class="batch-bar__summary" data-summary aria-live="polite"></span>
+            <span class="actions">
+              <button type="button" class="button button--small" data-download-all>Download all as ZIP</button>
+              <button type="button" class="button button--quiet button--small" data-clear>Clear all</button>
+            </span>
+          </div>
+          <div class="files-empty" data-empty>
+            <p>Documents are converted on this device and never uploaded.</p>
+            <button type="button" class="button button--small" data-sample>Try a sample document</button>
+          </div>
+        </section>
+
+        <section class="panel workspace__sticky" aria-labelledby="wp-out-title">
+          <h2 class="panel__title" id="wp-out-title">Your PDF</h2>
+          <p class="merge-total" data-total aria-live="polite">Add a document to begin.</p>
+          <button type="button" class="button button--primary button--big button--wide" data-download disabled>Download PDF</button>
+          <ul class="doc-notes" data-notes aria-label="Worth checking" hidden></ul>
+          <div class="pdf-view" data-viewer hidden>
+            <div class="pdf-view__page" data-view-page></div>
+            <div class="pdf-view__bar">
+              <button type="button" class="button button--quiet button--small" data-view-prev>Previous</button>
+              <span data-view-count></span>
+              <button type="button" class="button button--quiet button--small" data-view-next>Next</button>
+            </div>
+          </div>
+        </section>
+      </div>

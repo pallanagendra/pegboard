@@ -6,7 +6,7 @@ Effort: **S** = an evening, **M** = a weekend.
 
 ## Build status (November 2026)
 
-29 tools on pegboard.page, the main address since November 2026 (tools.nexwavesolutions.net still serves the same site). Since release 0.3.0 the home page lists them by US monthly searches (most searched first), and the categories are ordered by their combined demand: Everyday, Calculators, Generators, Text, Images and PDF, Web & developer. To place a new tool, set `order` in its `meta.json` between its neighbours by demand (the numbers go up in tens).
+34 tools on pegboard.page, the main address since November 2026 (tools.nexwavesolutions.net still serves the same site). Since release 0.3.0 the home page lists them by US monthly searches (most searched first), and the categories are ordered by their combined demand: Everyday, Calculators, Generators, Text, Images and PDF, Web & developer. To place a new tool, set `order` in its `meta.json` between its neighbours by demand (the numbers go up in tens).
 
 | Release | Tools |
 |---|---|
@@ -19,8 +19,22 @@ Effort: **S** = an evening, **M** = a weekend.
 | 0.6.1 | Passport photo maker: print sheets for India too (3.5 × 4.5 cm), so every document has both sheets |
 | 0.6.2 | Cloudflare Web Analytics allowed by the Content-Security-Policy (it was blocked); About page says what it counts |
 | 0.7.0 | Usage counts per tool (opened, used, downloaded, copied, with the option picked) and error reports, stored as daily totals in Cloudflare D1; private `/stats/` page; About page says exactly what's sent |
+| 0.8.0 | Image to PDF, PDF to Word, Word to PDF, PDF to image, Split PDF |
 
-Still to build: margin calculator, salary to hourly, meta description checker. Natural next steps from 0.3.0: JPG to PDF and split PDF as their own pages, reusing the Merge PDF code.
+Still to build: margin calculator, salary to hourly, meta description checker, and the PDF follow-ups below.
+
+## PDF tools (December 2026)
+
+With Merge PDF that makes six, all running on the visitor's device. The two Word converters took the most work; how they work and what they can't do is in the README under *PDF and Word*.
+
+**Demand.** US numbers for these five keywords couldn't be found when they were built. For **India**, Semrush shows these monthly searches in November 2026: jpg to pdf 7,480,000, word to pdf 3,350,000, image to pdf 2,240,000. Ahrefs shows pdf to word at 4,000,000. The order on the home page follows that ranking, next to HEIC to JPG. Look up the US numbers in Google Keyword Planner and adjust `order` if they differ. Very large sites hold these keywords, so aim for specific searches first: "pdf to word no upload", "split pdf into single pages", "heic to pdf", "pdf to png 300 dpi".
+
+Next, in this order:
+
+1. **Compress PDF** (M): 2,240,000 searches a month in India (Semrush). Shrinks the pictures inside a PDF; reuses the code that's here.
+2. **Focused pages** for HEIC to PDF, PNG to PDF and PDF to PNG (S): the same tools with their own title, text and preset.
+3. **Rotate and reorder PDF pages** (S): the page grid from Split PDF plus drag and drop.
+4. **OCR for scans** (M to L): Tesseract in the browser, so PDF to Word can handle scanned pages.
 
 ## On-device AI tools (planned November 2026)
 

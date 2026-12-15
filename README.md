@@ -1,6 +1,6 @@
 # Pegboard
 
-Small web tools that do one job well: 29 of them, live at https://pegboard.page. Every tool runs in the browser — nothing typed or opened on the site is uploaded.
+Small web tools that do one job well: 34 of them, live at https://pegboard.page. Every tool runs in the browser — nothing typed or opened on the site is uploaded.
 
 | Tool (most searched first) | Category | Path |
 |---|---|---|
@@ -20,9 +20,14 @@ Small web tools that do one job well: 29 of them, live at https://pegboard.page.
 | Password generator | Generators | `/tools/password-generator/` |
 | Color picker | Web & developer | `/tools/color-picker/` |
 | Background remover | Images and PDF | `/tools/background-remover/` |
+| Image to PDF | Images and PDF | `/tools/image-to-pdf/` |
+| PDF to Word | Images and PDF | `/tools/pdf-to-word/` |
+| Word to PDF | Images and PDF | `/tools/word-to-pdf/` |
+| PDF to image | Images and PDF | `/tools/pdf-to-image/` |
 | HEIC to JPG | Images and PDF | `/tools/heic-to-jpg/` |
 | JSON formatter | Web & developer | `/tools/json-formatter/` |
 | Merge PDF | Images and PDF | `/tools/merge-pdf/` |
+| Split PDF | Images and PDF | `/tools/split-pdf/` |
 | Image resizer | Images and PDF | `/tools/image-resizer/` |
 | Days between dates | Calculators | `/tools/days-between-dates/` |
 | Audio to text | Text | `/tools/audio-to-text/` |
@@ -104,6 +109,16 @@ To try it locally with a real function and database: `npm run build`, then `npx 
 The background remover and audio to text run AI models in the visitor's browser with ONNX Runtime Web, so photos and recordings are never uploaded. `src/assets/js/ai-runtime.js` loads the runtime in a worker, downloads a model's parts from this site, checks its SHA-256 and keeps it in Cache Storage. Recent Chrome and Edge use the graphics card (WebGPU); everything else uses WebAssembly. Tools with `"isolate": true` in `meta.json` get cross-origin isolation headers, which let the runtime use every processor core.
 
 Models are prepared once with `python3 scripts/models/prepare.py` and committed (about 160 MB). See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for their sources and licenses.
+
+## PDF and Word
+
+All of it runs in the visitor's browser. Shared code is in `src/assets/js/`: `pdf-core.js` (page ranges, names, sizes), `pdf-engine.js` (pdf.js: opening, passwords, drawing pages), `page-grid.js` (thumbnails), `pdf-viewer.js` (preview), `doc-batch.js` (the file list of the two Word converters) and `ooxml.js` (reads the ZIP and XML inside a `.docx`).
+
+- **Word to PDF** (`src/tools/word-to-pdf/`): `docx-read.js` works out every style, list number, table and field; `layout.js` breaks lines and pages; `pdf-write.js` writes real text with embedded fonts, links and bookmarks. The fonts in `src/assets/fonts/documents-1/` have the same letter widths as Calibri, Cambria, Arial, Times New Roman and Courier New, so lines break where they do in Word. `ttf-subset.js` cuts each font down to the letters used, because pdf-lib's own subsetting loses letters in Carlito.
+- **PDF to Word** (`src/tools/pdf-to-word/`): `extract.js` reads text, lines, boxes and pictures with their positions; `analyze.js` finds paragraphs, headings, lists, tables, columns, headers and footers; `docx-write.js` writes the Word file. Scans have no text to find and stay pictures: there's no OCR yet.
+- **Not converted:** charts, SmartArt, WordArt and EMF/WMF pictures in Word files (people are told when that happens), and `.doc` files. Equations become one line of text. Arabic, Hebrew, Indic scripts, Chinese, Japanese, Korean and emoji are drawn as pictures in the PDF, because the fonts would be too large to ship.
+
+To check a change to either converter, run the tests, then compare a few real documents side by side with LibreOffice (`soffice --headless --convert-to pdf file.docx`).
 
 ## The pipeline
 

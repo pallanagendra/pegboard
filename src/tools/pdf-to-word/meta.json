@@ -1,0 +1,23 @@
+{
+  "name": "PDF to Word",
+  "title": "PDF to Word: Convert PDF to Editable DOCX, No Upload",
+  "h1": "PDF to Word",
+  "description": "Turn a PDF into an editable Word document in your browser. Keeps headings, lists, tables, columns and pictures. Free, and nothing is uploaded.",
+  "summary": "Turn a PDF into a Word document you can edit, with its tables and pictures.",
+  "category": "files",
+  "order": 157,
+  "keywords": ["pdf to word", "pdf to docx", "convert pdf to word", "pdf to doc", "edit pdf in word", "pdf to editable word", "pdf converter", "extract text from pdf", "pdf"],
+  "related": ["word-to-pdf", "split-pdf", "pdf-to-image", "merge-pdf"],
+  "howTo": [
+    "Choose one or more PDFs, or drop them on the page. If one has a password, you’re asked for it.",
+    "Each file is converted right away. The panel shows what was found, and lists anything worth checking.",
+    "Press <strong>Download Word file</strong> and open it in Word, Google Docs, Pages or LibreOffice."
+  ],
+  "faq": [
+    { "q": "Is my PDF uploaded?", "a": "No. The whole conversion happens in your browser, so the file never leaves your device." },
+    { "q": "Will the Word file look the same as the PDF?", "a": "Usually close, but check it. A PDF only stores where each letter goes, so paragraphs, headings, lists, tables and columns have to be worked out again. Reports, letters, invoices and articles convert well. Brochures with text over pictures, forms and complex tables may need tidying." },
+    { "q": "Can it convert scanned PDFs?", "a": "Not to editable text. A scan is a photo of a page, so it goes into the Word file as a picture. If your scanner already added searchable text, that text is used." },
+    { "q": "Why does the text look different in Word?", "a": "Word shows the font named in the PDF if it’s installed on your computer. If it isn’t, Word picks another one, and lines can break in other places." },
+    { "q": "Can I convert only some pages?", "a": "Yes. Take the pages out with <a href=\"../split-pdf/\">Split PDF</a> first, then convert the new file." }
+  ]
+}

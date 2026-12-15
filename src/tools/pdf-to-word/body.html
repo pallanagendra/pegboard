@@ -1,0 +1,36 @@
+      <div class="workspace workspace--wide-input">
+        <section class="panel" aria-labelledby="pw-files-title">
+          <div class="panel__head">
+            <h2 class="panel__title" id="pw-files-title">PDF files</h2>
+          </div>
+          <label class="dropzone" data-dropzone>
+            <input type="file" class="visually-hidden" accept="application/pdf,.pdf" multiple data-file-input>
+            <svg class="dropzone__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+            <span class="dropzone__title">Choose PDFs or drop them here</span>
+            <span class="dropzone__hint">Works best with PDFs made on a computer. Scans stay pictures.</span>
+          </label>
+          <ol class="files doc-files" data-files aria-label="PDF files" hidden></ol>
+          <div class="batch-bar" data-bar hidden>
+            <span class="batch-bar__summary" data-summary aria-live="polite"></span>
+            <span class="actions">
+              <button type="button" class="button button--small" data-download-all>Download all as ZIP</button>
+              <button type="button" class="button button--quiet button--small" data-clear>Clear all</button>
+            </span>
+          </div>
+          <div class="files-empty" data-empty>
+            <p>PDFs are converted on this device and never uploaded.</p>
+            <button type="button" class="button button--small" data-sample>Try a sample PDF</button>
+          </div>
+        </section>
+
+        <section class="panel workspace__sticky" aria-labelledby="pw-out-title">
+          <h2 class="panel__title" id="pw-out-title">Your Word file</h2>
+          <p class="merge-total" data-total aria-live="polite">Add a PDF to begin.</p>
+          <dl class="doc-stats" data-stats hidden></dl>
+          <button type="button" class="button button--primary button--big button--wide" data-download disabled>Download Word file</button>
+          <ul class="doc-notes" data-notes aria-label="Worth checking" hidden></ul>
+          <form data-form>
+            <label class="check"><input type="checkbox" name="pictures" checked><span>Include pictures and drawings<small>Turn off if you only need the text</small></span></label>
+          </form>
+        </section>
+      </div>

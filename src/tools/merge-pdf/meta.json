@@ -8,7 +8,7 @@
   "order": 180,
   "vendor": ["pdf-lib-1.17.1.min.js"],
   "keywords": ["merge pdf", "combine pdf", "join pdf", "pdf merger", "merge pdf files", "combine pdf files", "jpg to pdf", "images to pdf", "extract pdf pages", "pdf", "reorder pdf", "scan to pdf"],
-  "related": ["heic-to-jpg", "image-compressor", "image-converter"],
+  "related": ["split-pdf", "image-to-pdf", "pdf-to-word", "word-to-pdf"],
   "howTo": [
     "Choose your PDFs or drop them on the page. Photos and scans in JPG, PNG or HEIC are added as pages too.",
     "Put the files in order with the arrows, or <strong>Sort A–Z</strong>. To use only some pages of a file, type them in its box, for example <code>1-3, 5</code> or <code>8-</code> for page 8 to the end.",

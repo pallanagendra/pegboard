@@ -1,0 +1,51 @@
+      <div class="workspace workspace--wide-input">
+        <section class="panel" aria-labelledby="sp-file-title">
+          <div class="panel__head">
+            <h2 class="panel__title" id="sp-file-title">Your PDF</h2>
+            <div class="actions" data-pick-actions hidden>
+              <button type="button" class="button button--quiet button--small" data-select="all">Select all</button>
+              <button type="button" class="button button--quiet button--small" data-select="none">Select none</button>
+            </div>
+          </div>
+          <label class="dropzone" data-dropzone>
+            <input type="file" class="visually-hidden" accept="application/pdf,.pdf" data-file-input>
+            <svg class="dropzone__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+            <span class="dropzone__title" data-dropzone-title>Choose a PDF or drop it here</span>
+            <span class="dropzone__hint">One file at a time. Its pages appear below.</span>
+          </label>
+          <p class="pdf-current" data-current hidden></p>
+          <ol class="page-grid" data-grid aria-label="Pages" hidden></ol>
+          <div class="files-empty" data-empty>
+            <p>The file is split on this device and never uploaded, so contracts, statements and IDs stay private.</p>
+            <button type="button" class="button button--small" data-sample>Try a sample PDF</button>
+          </div>
+        </section>
+
+        <form class="panel workspace__sticky" data-form novalidate aria-labelledby="sp-how-title">
+          <h2 class="panel__title" id="sp-how-title">How to split it</h2>
+          <fieldset class="choice-list">
+            <legend class="visually-hidden">How to split it</legend>
+            <label class="check"><input type="radio" name="mode" value="pick" checked><span>Pick pages<small>One new PDF with the pages you choose</small></span></label>
+            <label class="check"><input type="radio" name="mode" value="ranges"><span>Ranges<small>One file for each range of pages</small></span></label>
+            <label class="check"><input type="radio" name="mode" value="every"><span>Every few pages<small>Cut it into files of equal length</small></span></label>
+            <label class="check"><input type="radio" name="mode" value="single"><span>Every page on its own<small>One file per page</small></span></label>
+          </fieldset>
+          <div class="field" data-for="pick">
+            <label for="sp-pick">Pages to keep</label>
+            <input class="input" id="sp-pick" name="pick" placeholder="Click pages, or type 1-3, 5" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="field" data-for="ranges" hidden>
+            <label for="sp-ranges">Pages for each file</label>
+            <input class="input" id="sp-ranges" name="ranges" placeholder="1-3, 4-6, 7-" autocomplete="off" spellcheck="false" aria-describedby="sp-ranges-hint">
+            <p class="panel__hint" id="sp-ranges-hint">A comma starts a new file. <code>7-</code> means page 7 to the end.</p>
+          </div>
+          <div class="field" data-for="every" hidden>
+            <label for="sp-every">Pages in each file</label>
+            <input class="input" id="sp-every" name="every" type="number" min="1" step="1" value="2" inputmode="numeric">
+          </div>
+          <p class="merge-total" data-total>Add a PDF to begin.</p>
+          <button type="submit" class="button button--primary button--big button--wide" data-go disabled>Split and download</button>
+          <p class="message mt-0" data-status hidden aria-live="polite"></p>
+          <button type="button" class="button button--small" data-again hidden>Download again</button>
+        </form>
+      </div>
